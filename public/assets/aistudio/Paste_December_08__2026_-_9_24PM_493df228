@@ -1,0 +1,3199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مخطط الدروس والسبورة التفاعلية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    @keyframes slideFadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideLeftIn {
+      0% {
+        opacity: 0;
+        transform: translateX(24px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideZoomIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes slidePulseSoft {
+      0% {
+        opacity: 0.7;
+        transform: scale(0.985);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .anim-fade {
+      animation: slideFadeIn 0.45s ease-out both;
+    }
+
+    .anim-slide {
+      animation: slideLeftIn 0.45s ease-out both;
+    }
+
+    .anim-zoom {
+      animation: slideZoomIn 0.45s ease-out both;
+    }
+
+    .anim-pulse {
+      animation: slidePulseSoft 0.6s ease-out both;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+  <!-- شريط التنبيهات العائم -->
+  <div
+    id="toastBanner"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl border border-slate-700 max-w-[92vw] text-center"
+  ></div>
+
+  <!-- الترويسة العلوية -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl font-extrabold shadow-sm shrink-0">
+          📘
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">
+            مخطط الدروس والسبورة التفاعلية
+          </h1>
+          <p class="text-xs text-slate-500 truncate">
+            إعداد الخطط، استخراج المحتوى من الملفات، السبورة، الخريطة الذهنية، الشرائح والألعاب
+          </p>
+        </div>
+      </div>
+
+      <!-- أزرار تبديل وضع العمل -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="plannerModeBtn"
+          type="button"
+          onclick="switchViewMode('planner')"
+          class="rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 shadow-xs hover:bg-indigo-700 transition flex items-center gap-1.5"
+        >
+          <span>✏️</span>
+          <span>إعداد الدرس</span>
+        </button>
+        <button
+          id="showcaseModeBtn"
+          type="button"
+          onclick="switchViewMode('showcase')"
+          class="rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold px-4 py-2.5 transition flex items-center gap-1.5"
+        >
+          <span>🖥️</span>
+          <span>وضع العرض التفاعلي</span>
+        </button>
+        <button
+          id="lessonPlanModeBtn"
+          type="button"
+          onclick="switchViewMode('lessonplan')"
+          class="rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold px-4 py-2.5 transition flex items-center gap-1.5"
+        >
+          <span>📋</span>
+          <span>خطة الدرس التفصيلية</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- قسم إعداد الدرس -->
+    <section id="plannerViewSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- العمود الأيمن: بيانات الدرس وإرفاق الملف -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">بيانات الحصة والدرس</h2>
+            <p class="text-xs text-slate-500">أدخل تفاصيل الدرس أو أرفق ملفاً لاستخراج العنوان والصف والمادة والمفاهيم تلقائياً</p>
+          </div>
+          <button
+            type="button"
+            onclick="fillSampleLesson()"
+            class="rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3 py-2 transition"
+          >
+            ✨ تعبئة درس تجريبي
+          </button>
+        </div>
+
+        <!-- معاينة سريعة لدروس جاهزة -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-800">⚡ معاينة سريعة لدروس جاهزة</span>
+            <span class="text-[11px] text-slate-500">انقر لتحميل الدرس مباشرة</span>
+          </div>
+          <div id="quickLessonPreviewsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="lessonTitleInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+              عنوان الدرس *
+            </label>
+            <input
+              id="lessonTitleInput"
+              type="text"
+              placeholder="مثال: مقدمة في الحاسب الآلي"
+              oninput="syncPlanFromInputs(false)"
+              class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 px-4 py-2.5 text-sm font-semibold outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label for="lessonGradeInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+              الصف / المرحلة الدراسية
+            </label>
+            <input
+              id="lessonGradeInput"
+              type="text"
+              placeholder="مثال: الصف السادس الابتدائي"
+              oninput="syncPlanFromInputs(false)"
+              class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 px-4 py-2.5 text-sm outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label for="lessonSubjectInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+              المادة الدراسية
+            </label>
+            <input
+              id="lessonSubjectInput"
+              type="text"
+              placeholder="مثال: الحاسب الآلي وتكنولوجيا المعلومات"
+              oninput="syncPlanFromInputs(false)"
+              class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 px-4 py-2.5 text-sm outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label for="lessonDateInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+              تاريخ الحصة
+            </label>
+            <input
+              id="lessonDateInput"
+              type="date"
+              oninput="syncPlanFromInputs(false)"
+              class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 px-4 py-2.5 text-sm outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label for="lessonDurationInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+              مدة الحصة (بالدقائق)
+            </label>
+            <input
+              id="lessonDurationInput"
+              type="number"
+              min="10"
+              max="180"
+              value="45"
+              oninput="syncPlanFromInputs(false)"
+              class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 px-4 py-2.5 text-sm outline-none transition"
+            />
+          </div>
+        </div>
+
+        <!-- منطقة إرفاق ملف (سحب وإفلات أو تحميل من الجهاز) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-xs font-bold text-slate-700">
+              إرفاق ملف مرجعي للدرس (صورة، وورد DOCX/DOC، PDF، أو ملف نصي)
+            </label>
+            <button
+              id="removeAttachmentBtn"
+              type="button"
+              onclick="clearAttachment()"
+              class="hidden text-xs font-bold text-rose-600 hover:text-rose-700"
+            >
+              إزالة الملف
+            </button>
+          </div>
+
+          <div
+            id="dropZone"
+            onclick="document.getElementById('lessonFileInput').click()"
+            ondragover="handleDragOver(event)"
+            ondragleave="handleDragLeave(event)"
+            ondrop="handleDrop(event)"
+            class="cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50 hover:bg-indigo-50/40 p-5 text-center transition"
+          >
+            <input
+              id="lessonFileInput"
+              type="file"
+              accept=".txt,.md,.csv,.json,.pdf,.doc,.docx,image/*"
+              onchange="handleFileSelect(event)"
+              class="hidden"
+            />
+            <div class="text-2xl mb-1.5">📎</div>
+            <p class="text-xs sm:text-sm font-bold text-slate-800">
+              اسحب الملف وأفلته هنا، أو اضغط لاختيار ملف من جهازك
+            </p>
+            <p class="text-[11px] text-slate-500 mt-1">
+              يستخرج من الملف المرفق عنوان الدرس والصف والدرس ومفاهيمه سواء كان صورة أو وورد أو PDF
+            </p>
+          </div>
+
+          <div id="attachmentPreviewCard" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="attachmentThumbBox" class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-extrabold shrink-0 overflow-hidden">
+                📄
+              </div>
+              <div class="min-w-0">
+                <p id="attachmentNameText" class="text-xs sm:text-sm font-extrabold text-slate-900 truncate"></p>
+                <p id="attachmentMetaText" class="text-[11px] text-slate-500 truncate"></p>
+              </div>
+            </div>
+            <span id="attachmentStatusBadge" class="rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-1 shrink-0">
+              جاهز
+            </span>
+          </div>
+
+          <p id="extractionStatusText" class="text-xs font-semibold text-indigo-700 min-h-[18px]"></p>
+        </div>
+
+        <!-- الملاحظات والأهداف التمهيدية -->
+        <div>
+          <label for="lessonNotesInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+            ملاحظات الدرس والأهداف التمهيدية
+          </label>
+          <textarea
+            id="lessonNotesInput"
+            rows="3"
+            placeholder="اكتب ملخصاً أو أهدافاً أو ملاحظات للمعلم..."
+            oninput="syncPlanFromInputs(false)"
+            class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 px-4 py-2.5 text-sm outline-none transition"
+          ></textarea>
+        </div>
+
+        <!-- استراتيجيات التعلم النشط والوسائل التعليمية -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 p-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="activeStrategiesInput" class="text-xs font-extrabold text-indigo-950">
+                استراتيجيات التعلم النشط
+              </label>
+              <button
+                type="button"
+                onclick="suggestTeachingAidsAndStrategies()"
+                class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold px-2.5 py-1 transition"
+              >
+                اقتراح تلقائي
+              </button>
+            </div>
+            <textarea
+              id="activeStrategiesInput"
+              rows="3"
+              placeholder="مثال: العصف الذهني، فكّر - زاوج - شارك، التعلم التعاوني، خرائط المفاهيم..."
+              oninput="syncPlanFromInputs(false)"
+              class="w-full rounded-xl border border-indigo-200 bg-white focus:border-indigo-500 px-3.5 py-2 text-xs sm:text-sm outline-none"
+            ></textarea>
+          </div>
+
+          <div class="space-y-2">
+            <label for="teachingToolsInput" class="block text-xs font-extrabold text-indigo-950">
+              الوسائل التعليمية
+            </label>
+            <textarea
+              id="teachingToolsInput"
+              rows="3"
+              placeholder="مثال: السبورة التفاعلية، جهاز العرض، بطاقات المفاهيم، نموذج أو ملف مرجعي..."
+              oninput="syncPlanFromInputs(false)"
+              class="w-full rounded-xl border border-indigo-200 bg-white focus:border-indigo-500 px-3.5 py-2 text-xs sm:text-sm outline-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- سؤال التقييم للسبورة -->
+        <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="assessmentQuestionInput" class="text-xs font-extrabold text-amber-950">
+              سؤال التقييم (يظهر على السبورة)
+            </label>
+            <button
+              type="button"
+              onclick="generateAssessmentFromPlan()"
+              class="rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold px-3 py-1.5 transition"
+            >
+              توليد سؤال تلقائي
+            </button>
+          </div>
+          <input
+            id="assessmentQuestionInput"
+            type="text"
+            placeholder="اكتب سؤال تقييم يقيس فهم الطلاب لمفاهيم الدرس..."
+            oninput="syncPlanFromInputs(false)"
+            class="w-full rounded-xl border border-amber-300 bg-white focus:border-amber-500 px-3.5 py-2 text-xs sm:text-sm outline-none"
+          />
+          <div>
+            <label for="assessmentAnswerInput" class="block text-[11px] font-bold text-amber-900 mb-1">
+              الإجابة النموذجية لسؤال التقييم
+            </label>
+            <input
+              id="assessmentAnswerInput"
+              type="text"
+              placeholder="اكتب الإجابة النموذجية..."
+              oninput="syncPlanFromInputs(false)"
+              class="w-full rounded-xl border border-amber-300 bg-white focus:border-amber-500 px-3.5 py-2 text-xs sm:text-sm outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- أزرار التوليد والانتقال للعرض -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button
+            type="button"
+            onclick="generateAndOpenShowcase()"
+            class="flex-1 min-w-[180px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold px-5 py-3 shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <span>🚀</span>
+            <span>توليد العرض والسبورة</span>
+          </button>
+          <button
+            type="button"
+            onclick="openDetailedLessonPlan()"
+            class="rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold px-4 py-3 shadow-sm transition flex items-center justify-center gap-1.5"
+          >
+            <span>📋</span>
+            <span>عرض خطة الدرس</span>
+          </button>
+          <button
+            type="button"
+            onclick="openGoogleSitesExportModal()"
+            class="rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold px-4 py-3 shadow-sm transition flex items-center justify-center gap-1.5"
+          >
+            <span>🌐</span>
+            <span>تصدير لـ Google Sites</span>
+          </button>
+          <button
+            type="button"
+            onclick="resetLessonForm()"
+            class="rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold px-4 py-3 transition"
+          >
+            تفريغ الحقول
+          </button>
+        </div>
+      </div>
+
+      <!-- العمود الأيسر: محاور ومفاهيم الدرس -->
+      <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">عناصر ومفاهيم الدرس</h2>
+            <p class="text-xs text-slate-500">تُستخدم في السبورة، الخريطة الذهنية، الشرائح، والألعاب</p>
+          </div>
+          <span id="elementsCountBadge" class="rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold px-3 py-1">
+            0 عناصر
+          </span>
+        </div>
+
+        <div class="flex gap-2">
+          <input
+            id="newElementTitleInput"
+            type="text"
+            placeholder="أضف مفهوماً أو عنصراً جديداً..."
+            onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomElement();}"
+            class="flex-1 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 px-3.5 py-2 text-xs sm:text-sm outline-none"
+          />
+          <button
+            type="button"
+            onclick="addCustomElement()"
+            class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 transition shrink-0"
+          >
+            + إضافة
+          </button>
+        </div>
+
+        <div id="elementsEditorList" class="space-y-3 max-h-[540px] overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+    </section>
+
+    <!-- قسم العرض التفاعلي -->
+    <section id="showcaseViewSection" class="hidden space-y-5">
+      <!-- شريط التبويبات وأزرار حفظ الصور -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="أقسام عرض الدرس">
+          <button
+            id="tabBtn-smartboard"
+            type="button"
+            onclick="switchShowcaseTab('smartboard')"
+            class="showcase-tab-btn rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 transition"
+          >
+            🖍️ السبورة
+          </button>
+          <button
+            id="tabBtn-mindmap"
+            type="button"
+            onclick="switchShowcaseTab('mindmap')"
+            class="showcase-tab-btn rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold px-4 py-2.5 transition"
+          >
+            🧠 الخريطة الذهنية
+          </button>
+          <button
+            id="tabBtn-slides"
+            type="button"
+            onclick="switchShowcaseTab('slides')"
+            class="showcase-tab-btn rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold px-4 py-2.5 transition"
+          >
+            🎞️ الشرائح
+          </button>
+          <button
+            id="tabBtn-video"
+            type="button"
+            onclick="switchShowcaseTab('video')"
+            class="showcase-tab-btn rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold px-4 py-2.5 transition"
+          >
+            🎬 الملخص المرئي
+          </button>
+          <button
+            id="tabBtn-games"
+            type="button"
+            onclick="switchShowcaseTab('games')"
+            class="showcase-tab-btn rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold px-4 py-2.5 transition"
+          >
+            🎮 الألعاب التفاعلية
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="exportSectionAsImage('smartboard')"
+            class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 transition flex items-center gap-1.5"
+          >
+            <span>🖼️</span>
+            <span>حفظ السبورة صورة</span>
+          </button>
+          <button
+            type="button"
+            onclick="exportSectionAsImage('mindmap')"
+            class="rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 transition flex items-center gap-1.5"
+          >
+            <span>🖼️</span>
+            <span>حفظ الخريطة صورة</span>
+          </button>
+          <button
+            type="button"
+            onclick="exportSectionAsImage('slides')"
+            class="rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-3.5 py-2 transition flex items-center gap-1.5"
+          >
+            <span>🖼️</span>
+            <span>حفظ الشرائح صورة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- حاوية محتوى التبويب النشط -->
+      <div id="showcaseContentArea" class="min-h-[420px]"></div>
+    </section>
+
+    <!-- قسم خطة الدرس التفصيلية -->
+    <section id="lessonPlanViewSection" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">خطة الدرس التفصيلية</h2>
+          <p class="text-xs text-slate-500">تتضمن الأهداف، استراتيجيات التعلم النشط، الوسائل التعليمية، مراحل التنفيذ، والتقويم</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="switchViewMode('planner')"
+            class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 transition"
+          >
+            ✏️ تعديل البيانات
+          </button>
+          <button
+            type="button"
+            onclick="exportSectionAsImage('lessonplan')"
+            class="rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 transition flex items-center gap-1.5"
+          >
+            <span>🖼️</span>
+            <span>حفظ الخطة صورة</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="lessonPlanContentArea" class="min-h-[420px]"></div>
+    </section>
+  </main>
+
+  <!-- نافذة تصدير وتضمين Google Sites -->
+  <div
+    id="googleSitesExportModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-center justify-center p-4"
+    onclick="if(event.target===this)closeGoogleSitesExportModal()"
+  >
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-5 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div>
+          <span class="inline-block rounded-full bg-sky-50 text-sky-700 text-[11px] font-extrabold px-3 py-0.5 mb-1">
+            تصدير وتضمين مباشر
+          </span>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+            تصدير الدرس وتجهيزه لـ Google Sites
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            لأن Google Sites يستقبل الروابط أو أكواد التضمين عبر الإنترنت، يمكنك تصدير ملف الدرس الجاهز أو نسخ كود التضمين (`Iframe`) بعد رفعه.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="closeGoogleSitesExportModal()"
+          class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold px-3 py-1.5 transition shrink-0"
+        >
+          ✕ إغلاق
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label for="hostedSiteUrlInput" class="block text-xs font-extrabold text-slate-800">
+          رابط الصفحة المنشورة (اختياري — مثلاً رابط GitHub Pages أو Netlify)
+        </label>
+        <input
+          id="hostedSiteUrlInput"
+          type="url"
+          placeholder="https://اسم-حسابك.github.io/smart-lesson-planner/"
+          oninput="updateGoogleSitesEmbedSnippet()"
+          class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 px-4 py-2.5 text-xs sm:text-sm outline-none transition"
+        />
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="googleSitesEmbedCodeBox" class="text-xs font-extrabold text-slate-800">
+            كود التضمين الجاهز للصق في Google Sites (إدراج ← تضمين ← تضمين كود)
+          </label>
+          <button
+            type="button"
+            onclick="copyGoogleSitesEmbedCode()"
+            class="rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1.5 transition"
+          >
+            📋 نسخ الكود
+          </button>
+        </div>
+        <textarea
+          id="googleSitesEmbedCodeBox"
+          rows="4"
+          readonly
+          class="w-full rounded-2xl border border-slate-200 bg-slate-900 text-emerald-200 p-3.5 text-xs font-mono leading-relaxed outline-none"
+        ></textarea>
+      </div>
+
+      <div class="rounded-2xl bg-sky-50/70 border border-sky-100 p-4 space-y-1.5 text-xs text-slate-700 leading-relaxed">
+        <div class="font-extrabold text-sky-950">خطوات سريعة داخل Google Sites:</div>
+        <div>1. صدّر ملف <code class="font-bold text-slate-900">.html</code> بالدرس الحالي وارفعه على استضافة مجانية (مثل GitHub Pages أو Netlify) للحصول على رابط <code class="font-bold">https</code>.</div>
+        <div>2. افتح صفحة Google Sites ثم اختر <strong>إدراج (Insert) ← تضمين (Embed) ← تضمين كود (Embed code)</strong> والصق الكود بالأعلى.</div>
+        <div>3. اسحب حواف الإطار لملء عرض الصفحة واجعل الارتفاع مناسباً ثم اضغط <strong>نشر (Publish)</strong>.</div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+        <button
+          type="button"
+          onclick="downloadStandaloneLessonHtml()"
+          class="rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 transition flex items-center gap-1.5"
+        >
+          <span>⬇️</span>
+          <span>تحميل ملف الدرس HTML</span>
+        </button>
+        <button
+          type="button"
+          onclick="closeGoogleSitesExportModal()"
+          class="rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold px-4 py-2.5 transition"
+        >
+          تم
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- منطقة مخفية مخصصة لتجهيز اللقطات قبل حفظها كصور -->
+  <div id="printExportSheet" class="hidden fixed left-[-9999px] top-0 w-[1100px] bg-white z-0"></div>
+
+  <script>
+    function ensurePdfJsReady() {
+      return new Promise((resolve) => {
+        if (window.pdfjsLib && typeof window.pdfjsLib.getDocument === "function") {
+          if (window.pdfjsLib.GlobalWorkerOptions) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+              "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          }
+          resolve(true);
+          return;
+        }
+        const existing = document.querySelector('script[data-pdfjs-loader="1"]');
+        if (existing) {
+          existing.addEventListener("load", () => {
+            if (window.pdfjsLib?.GlobalWorkerOptions) {
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            }
+            resolve(Boolean(window.pdfjsLib && typeof window.pdfjsLib.getDocument === "function"));
+          });
+          existing.addEventListener("error", () => resolve(false));
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        s.async = true;
+        s.dataset.pdfjsLoader = "1";
+        s.onload = () => {
+          if (window.pdfjsLib?.GlobalWorkerOptions) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+              "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          }
+          resolve(Boolean(window.pdfjsLib && typeof window.pdfjsLib.getDocument === "function"));
+        };
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    // =========================================================================
+    // حالة التطبيق العامة (State)
+    // =========================================================================
+    const state = {
+      viewMode: "planner", // 'planner' | 'showcase' | 'lessonplan'
+      activeTab: "smartboard", // 'smartboard' | 'mindmap' | 'slides' | 'video' | 'games'
+      currentPlan: null,
+      attachment: null, // { name, size, type, dataUrl, textExcerpt, extracted }
+      slideAnimations: {}, // { [slideIndex]: 'anim-fade' | 'anim-slide' | 'anim-zoom' | 'anim-pulse' | '' }
+      showAssessmentAnswer: false,
+      gameScore: 0,
+      gameIndex: 0,
+      gameAnswered: false,
+      gameSelectedOption: null,
+      gameMode: "challenge", // 'challenge' | 'truefalse' | 'match'
+      selectedMatchConcept: null,
+      matchedConceptIds: [],
+      videoPlaying: false
+    };
+
+    const ANIMATION_OPTIONS = [
+      { value: "anim-fade", label: "ظهور تدريجي" },
+      { value: "anim-slide", label: "انزلاق جانبي" },
+      { value: "anim-zoom", label: "تكبير هادئ" },
+      { value: "anim-pulse", label: "نبض توضيحي" },
+      { value: "", label: "بدون حركة" }
+    ];
+
+    const QUICK_LESSONS = [
+      {
+        id: "preset-cs",
+        badge: "حاسب آلي",
+        title: "مقدمة في الحاسب الآلي",
+        grade: "الصف السادس الابتدائي",
+        subject: "الحاسب الآلي وتكنولوجيا المعلومات",
+        duration: 45,
+        notes: "التعرف على مفهوم الحاسب الآلي ومكوناته الأساسية ودورة معالجة البيانات (إدخال - معالجة - إخراج).",
+        strategies: "العصف الذهني، فكّر - زاوج - شارك، التعلم التعاوني، خرائط المفاهيم",
+        tools: "السبورة التفاعلية، جهاز العرض، بطاقات المكونات، نموذج لوحة المفاتيح والفأرة",
+        elements: [
+          {
+            id: "cs-1",
+            title: "مفهوم الحاسب الآلي",
+            summary: "جهاز إلكتروني يستقبل البيانات ويعالجها وفق تعليمات محددة لإخراج معلومات مفيدة."
+          },
+          {
+            id: "cs-2",
+            title: "المكونات المادية والبرمجية",
+            summary: "المكونات المادية التي تُلمس كالشاشة واللوحة، والبرمجيات كأنظمة التشغيل والتطبيقات."
+          },
+          {
+            id: "cs-3",
+            title: "دورة معالجة البيانات",
+            summary: "إدخال البيانات ثم معالجتها داخل وحدة المعالجة ثم إخراج النتائج وتخزينها."
+          }
+        ]
+      },
+      {
+        id: "preset-sci",
+        badge: "العلوم",
+        title: "دورة الماء في الطبيعة",
+        grade: "الصف الخامس الابتدائي",
+        subject: "العلوم",
+        duration: 45,
+        notes: "متابعة حركة الماء المستمرة بين سطح الأرض والغلاف الجوي عبر التبخر والتكاثف والهطول.",
+        strategies: "العصف الذهني، الاستقصاء الموجه، التعلم التعاوني، خرائط المفاهيم",
+        tools: "السبورة التفاعلية، مخطط دورة الماء، تجربة التبخر والتكاثف، شرائح مصورة",
+        elements: [
+          {
+            id: "sci-1",
+            title: "التبخر والنتح",
+            summary: "تحوّل الماء السائل من البحار والتربة والنباتات إلى بخار ماء بفعل حرارة الشمس."
+          },
+          {
+            id: "sci-2",
+            title: "التكاثف وتكوّن الغيوم",
+            summary: "برودة بخار الماء في طبقات الجو العليا وتحوله إلى قطرات دقيقة تكوّن السحب."
+          },
+          {
+            id: "sci-3",
+            title: "الهطول والجريان السطحي",
+            summary: "سقوط الماء على شكل مطر أو ثلج وعودته إلى المسطحات المائية والمياه الجوفية."
+          }
+        ]
+      },
+      {
+        id: "preset-math",
+        badge: "الرياضيات",
+        title: "الكسور الاعتيادية وتمثيلها",
+        grade: "الصف الرابع الابتدائي",
+        subject: "الرياضيات",
+        duration: 45,
+        notes: "فهم الكسر كجزء من كل متطابق والتمييز بين البسط والمقام وتمثيله بالرسم وخط الأعداد.",
+        strategies: "التعلم باللعب، فكّر - زاوج - شارك، التعلم التعاوني، التقويم التكويني",
+        tools: "السبورة التفاعلية، شرائح الكسور، أشرطة الكسور الورقية، بطاقات التحدي",
+        elements: [
+          {
+            id: "math-1",
+            title: "مفهوم الجزء من الكل",
+            summary: "تقسيم شكل أو مجموعة متساوية إلى أجزاء متطابقة وتمثيل جزء منها بكسر."
+          },
+          {
+            id: "math-2",
+            title: "البسط والمقام",
+            summary: "البسط يمثل عدد الأجزاء المأخوذة في الأعلى، والمقام يمثل العدد الكلي للأجزاء المتطابقة في الأسفل."
+          },
+          {
+            id: "math-3",
+            title: "قراءة الكسور وكتابتها",
+            summary: "كتابة الكسر بصورة بسط ومقام وقراءته لفظياً مثل النصف والثلث والربع."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // أدوات مساعدة عامة
+    // =========================================================================
+    function showToast(message) {
+      const banner = document.getElementById("toastBanner");
+      if (!banner) return;
+      banner.textContent = message;
+      banner.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 3600);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes && bytes !== 0) return "";
+      if (bytes < 1024) return `${bytes} بايت`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} ك.ب`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} م.ب`;
+    }
+
+    function triggerDownload(dataUrl, fileName) {
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function setTodayDateIfEmpty() {
+      const dateInput = document.getElementById("lessonDateInput");
+      if (dateInput && !dateInput.value) {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+      }
+    }
+
+    // =========================================================================
+    // التنقل بين الأوضاع والتبويبات
+    // =========================================================================
+    function switchViewMode(mode) {
+      state.viewMode = mode;
+
+      const plannerSec = document.getElementById("plannerViewSection");
+      const showcaseSec = document.getElementById("showcaseViewSection");
+      const lessonPlanSec = document.getElementById("lessonPlanViewSection");
+
+      const plannerBtn = document.getElementById("plannerModeBtn");
+      const showcaseBtn = document.getElementById("showcaseModeBtn");
+      const lessonPlanBtn = document.getElementById("lessonPlanModeBtn");
+
+      if (plannerSec) plannerSec.classList.toggle("hidden", mode !== "planner");
+      if (showcaseSec) showcaseSec.classList.toggle("hidden", mode !== "showcase");
+      if (lessonPlanSec) lessonPlanSec.classList.toggle("hidden", mode !== "lessonplan");
+
+      const activeClass = "rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 shadow-xs hover:bg-indigo-700 transition flex items-center gap-1.5";
+      const inactiveClass = "rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold px-4 py-2.5 transition flex items-center gap-1.5";
+
+      if (plannerBtn) plannerBtn.className = mode === "planner" ? activeClass : inactiveClass;
+      if (showcaseBtn) showcaseBtn.className = mode === "showcase" ? activeClass : inactiveClass;
+      if (lessonPlanBtn) lessonPlanBtn.className = mode === "lessonplan" ? activeClass : inactiveClass;
+
+      if (mode === "showcase") {
+        state.currentPlan = buildPlanFromInputs(true);
+        renderActiveShowcaseTab();
+      } else if (mode === "lessonplan") {
+        state.currentPlan = buildPlanFromInputs(true);
+        renderDetailedLessonPlan();
+      } else {
+        const plan = buildPlanFromInputs(true);
+        renderElementsEditor(plan.elements || []);
+      }
+    }
+
+    function switchShowcaseTab(tabKey) {
+      state.activeTab = tabKey;
+
+      const tabs = ["smartboard", "mindmap", "slides", "video", "games"];
+      tabs.forEach((key) => {
+        const btn = document.getElementById(`tabBtn-${key}`);
+        if (!btn) return;
+        btn.className =
+          key === tabKey
+            ? "showcase-tab-btn rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 transition"
+            : "showcase-tab-btn rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs sm:text-sm font-bold px-4 py-2.5 transition";
+      });
+
+      renderActiveShowcaseTab();
+    }
+
+    function generateAndOpenShowcase() {
+      const plan = buildPlanFromInputs(true);
+      if (!plan.title) {
+        showToast("أدخل عنوان الدرس أولاً.");
+        return;
+      }
+      state.currentPlan = plan;
+      state.showAssessmentAnswer = false;
+      switchViewMode("showcase");
+      switchShowcaseTab("smartboard");
+      showToast("تم توليد العرض والسبورة التفاعلية بنجاح.");
+    }
+
+    // =========================================================================
+    // إدارة عناصر ومفاهيم الدرس + الدروس الجاهزة
+    // =========================================================================
+    function renderElementsEditor(elements) {
+      const listEl = document.getElementById("elementsEditorList");
+      const badgeEl = document.getElementById("elementsCountBadge");
+      const items = Array.isArray(elements) ? elements : [];
+
+      if (badgeEl) {
+        badgeEl.textContent = `${items.length} ${items.length === 1 ? "عنصر" : "عناصر"}`;
+      }
+
+      if (!listEl) return;
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center space-y-2">
+            <p class="text-xs sm:text-sm font-bold text-slate-600">لا توجد مفاهيم مضافة بعد</p>
+            <p class="text-[11px] text-slate-500">أضف مفهوماً يدوياً، أو ارفع ملفاً، أو اختر درساً جاهزاً من المعاينة السريعة</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = items
+        .map(
+          (el, idx) => `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold px-2.5 py-0.5">
+                محور ${idx + 1}
+              </span>
+              <button
+                type="button"
+                onclick="removeElementItem('${escapeHtml(el.id)}')"
+                class="text-xs font-bold text-rose-600 hover:text-rose-700"
+              >
+                حذف
+              </button>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">عنوان المفهوم / المحور</label>
+              <input
+                type="text"
+                value="${escapeHtml(el.title)}"
+                oninput="updateElementField('${escapeHtml(el.id)}', 'title', this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-white focus:border-indigo-500 px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-900 outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">الشرح أو الوصف المختصر</label>
+              <textarea
+                rows="2"
+                oninput="updateElementField('${escapeHtml(el.id)}', 'summary', this.value)"
+                class="w-full rounded-xl border border-slate-300 bg-white focus:border-indigo-500 px-3 py-1.5 text-xs text-slate-700 leading-relaxed outline-none"
+              >${escapeHtml(el.summary)}</textarea>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function addCustomElement() {
+      const input = document.getElementById("newElementTitleInput");
+      const rawTitle = input?.value.trim() || "";
+      if (!rawTitle) {
+        showToast("اكتب عنوان المفهوم أو العنصر أولاً.");
+        return;
+      }
+
+      const plan = buildPlanFromInputs(true);
+      plan.elements.push({
+        id: `custom-${Date.now()}`,
+        title: rawTitle,
+        summary: `شرح وتوضيح لمفهوم (${rawTitle}) وأهميته في درس (${plan.title}).`
+      });
+
+      if (input) input.value = "";
+      state.currentPlan = plan;
+      renderElementsEditor(plan.elements);
+      showToast("تمت إضافة المفهوم إلى الدرس.");
+    }
+
+    function removeElementItem(elementId) {
+      const plan = buildPlanFromInputs(true);
+      plan.elements = (plan.elements || []).filter((el) => el.id !== elementId);
+      state.currentPlan = plan;
+      renderElementsEditor(plan.elements);
+      showToast("تم حذف المحور.");
+    }
+
+    function updateElementField(elementId, field, value) {
+      const plan = buildPlanFromInputs(true);
+      const target = (plan.elements || []).find((el) => el.id === elementId);
+      if (target) {
+        target[field] = value;
+      }
+      state.currentPlan = plan;
+    }
+
+    function applyQuickLesson(presetId) {
+      const preset = QUICK_LESSONS.find((item) => item.id === presetId);
+      if (!preset) return;
+
+      setTodayDateIfEmpty();
+      const titleEl = document.getElementById("lessonTitleInput");
+      const gradeEl = document.getElementById("lessonGradeInput");
+      const subjEl = document.getElementById("lessonSubjectInput");
+      const durEl = document.getElementById("lessonDurationInput");
+      const notesEl = document.getElementById("lessonNotesInput");
+      const stratEl = document.getElementById("activeStrategiesInput");
+      const toolsEl = document.getElementById("teachingToolsInput");
+
+      if (titleEl) titleEl.value = preset.title;
+      if (gradeEl) gradeEl.value = preset.grade;
+      if (subjEl) subjEl.value = preset.subject;
+      if (durEl) durEl.value = preset.duration;
+      if (notesEl) notesEl.value = preset.notes;
+      if (stratEl) stratEl.value = preset.strategies;
+      if (toolsEl) toolsEl.value = preset.tools;
+
+      const plan = buildPlanFromInputs(false);
+      plan.elements = preset.elements.map((el, i) => ({
+        id: `${preset.id}-${i + 1}`,
+        title: el.title,
+        summary: el.summary
+      }));
+
+      const qa = buildDefaultAssessment(plan);
+      plan.assessment = qa;
+      const qInput = document.getElementById("assessmentQuestionInput");
+      const aInput = document.getElementById("assessmentAnswerInput");
+      if (qInput) qInput.value = qa.question;
+      if (aInput) aInput.value = qa.answer;
+
+      refreshAllDerivedOutputs(plan);
+      showToast(`تم تحميل درس "${preset.title}" جاهزاً للعرض والتعديل.`);
+    }
+
+    function renderQuickLessonPreviews() {
+      const grid = document.getElementById("quickLessonPreviewsGrid");
+      if (!grid) return;
+
+      grid.innerHTML = QUICK_LESSONS.map(
+        (item) => `
+          <button
+            type="button"
+            onclick="applyQuickLesson('${escapeHtml(item.id)}')"
+            class="text-right rounded-2xl border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 p-3 transition space-y-1 shadow-2xs"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-extrabold px-2 py-0.5">
+                ${escapeHtml(item.badge)}
+              </span>
+              <span class="text-[10px] text-slate-400 font-bold">${escapeHtml(item.duration)} د</span>
+            </div>
+            <div class="text-xs font-extrabold text-slate-900 line-clamp-1">${escapeHtml(item.title)}</div>
+            <div class="text-[11px] text-slate-500 line-clamp-1">${escapeHtml(item.grade)}</div>
+          </button>
+        `
+      ).join("");
+    }
+
+    function fillSampleLesson() {
+      applyQuickLesson("preset-cs");
+    }
+
+    function generateAssessmentFromPlan() {
+      const plan = buildPlanFromInputs(true);
+      const qa = buildDefaultAssessment(plan);
+      const qInput = document.getElementById("assessmentQuestionInput");
+      const aInput = document.getElementById("assessmentAnswerInput");
+      if (qInput) qInput.value = qa.question;
+      if (aInput) aInput.value = qa.answer;
+      syncPlanFromInputs(true);
+      showToast("تم توليد سؤال التقييم والإجابة النموذجية من محاور الدرس.");
+    }
+
+    function resetLessonForm() {
+      const ids = [
+        "lessonTitleInput",
+        "lessonGradeInput",
+        "lessonSubjectInput",
+        "lessonNotesInput",
+        "activeStrategiesInput",
+        "teachingToolsInput",
+        "assessmentQuestionInput",
+        "assessmentAnswerInput",
+        "newElementTitleInput"
+      ];
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const durEl = document.getElementById("lessonDurationInput");
+      if (durEl) durEl.value = "45";
+      clearAttachment(false);
+      state.currentPlan = null;
+      state.showAssessmentAnswer = false;
+      renderElementsEditor([]);
+      showToast("تم تفريغ حقول الدرس.");
+    }
+
+    // =========================================================================
+    // بناء وتحديث خطة الدرس والعناصر
+    // =========================================================================
+    function buildDefaultElements(title, notes) {
+      const cleanTitle = (title || "موضوع الدرس").trim();
+      const noteHint = (notes || "").trim();
+      return [
+        {
+          id: "el-1",
+          title: `مفهوم ${cleanTitle}`,
+          summary: `تعريف واضح ومباشر لـ (${cleanTitle}) وأهميته الأساسية في فهم الدرس.`
+        },
+        {
+          id: "el-2",
+          title: `العناصر الرئيسية في ${cleanTitle}`,
+          summary: noteHint
+            ? `استعراض أبرز المحاور المرتبطة بـ (${cleanTitle}) بناءً على الملاحظات والمحتوى المرفق.`
+            : `توضيح أبرز المكونات والنقاط الفرعية المرتبطة بـ (${cleanTitle}).`
+        },
+        {
+          id: "el-3",
+          title: `تطبيقات وأمثلة على ${cleanTitle}`,
+          summary: `أمثلة عملية وحياتية تساعد الطلاب على ربط (${cleanTitle}) بالواقع واستيعابه بسهولة.`
+        }
+      ];
+    }
+
+    function buildDefaultAssessment(plan) {
+      const firstConcept = plan.elements && plan.elements[0] ? plan.elements[0].title : plan.title;
+      return {
+        question: `وضّح بأسلوبك المقصود بـ (${firstConcept}) واذكر مثالاً واحداً يوضح أهميته في درس "${plan.title}".`,
+        answer: `يُقصد بـ (${firstConcept}) أحد المحاور الأساسية في درس "${plan.title}"، وتتجلى أهميته في تنظيم الفهم وتطبيق المفهوم في أمثلة واضحة ومباشرة.`
+      };
+    }
+
+    function parseListLinesOrDelimiters(raw) {
+      return String(raw || "")
+        .split(/\r?\n|,|،|•|؛/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 1);
+    }
+
+    function buildDefaultStrategiesAndTools(title, elementsCount) {
+      const strategies = [
+        "العصف الذهني لطرح الأسئلة التمهيدية واستدعاء الخبرات السابقة",
+        "فكّر - زاوج - شارك لمناقشة المفاهيم وتبادل الأفكار بين الطلاب",
+        elementsCount >= 2
+          ? "التعلم التعاوني عبر تقسيم المجموعات للعمل على محاور الدرس"
+          : "خرائط المفاهيم لتنظيم العلاقة بين العنوان والمفاهيم الأساسية",
+        "التقويم التكويني السريع للتحقق من الفهم أثناء الشرح"
+      ];
+
+      const tools = [
+        "السبورة التفاعلية وعرض الشرائح التعليمية",
+        "الخريطة الذهنية التوضيحية للدرس",
+        "بطاقات المفاهيم وأوراق النشاط التفاعلي",
+        `ملف مرجعي أو أمثلة تطبيقية حول (${title || "موضوع الدرس"})`
+      ];
+
+      return { strategies, tools };
+    }
+
+    function suggestTeachingAidsAndStrategies() {
+      const plan = buildPlanFromInputs(true);
+      const defaults = buildDefaultStrategiesAndTools(plan.title, plan.elements?.length || 0);
+      const stratInput = document.getElementById("activeStrategiesInput");
+      const toolsInput = document.getElementById("teachingToolsInput");
+      if (stratInput) stratInput.value = defaults.strategies.join("، ");
+      if (toolsInput) toolsInput.value = defaults.tools.join("، ");
+      syncPlanFromInputs(true);
+      showToast("تم اقتراح استراتيجيات التعلم النشط والوسائل التعليمية للدرس.");
+    }
+
+    function buildPlanFromInputs(preserveExistingElements = true) {
+      const title = document.getElementById("lessonTitleInput")?.value.trim() || "";
+      const grade = document.getElementById("lessonGradeInput")?.value.trim() || "";
+      const subject = document.getElementById("lessonSubjectInput")?.value.trim() || "";
+      const date = document.getElementById("lessonDateInput")?.value || "";
+      const duration = Number(document.getElementById("lessonDurationInput")?.value) || 45;
+      const notes = document.getElementById("lessonNotesInput")?.value.trim() || "";
+      const rawStrategies = document.getElementById("activeStrategiesInput")?.value.trim() || "";
+      const rawTools = document.getElementById("teachingToolsInput")?.value.trim() || "";
+      let question = document.getElementById("assessmentQuestionInput")?.value.trim() || "";
+      let answer = document.getElementById("assessmentAnswerInput")?.value.trim() || "";
+
+      const effectiveTitle =
+        title || (state.attachment?.name ? state.attachment.name.replace(/\.[^.]+$/, "") : "درس جديد");
+
+      let elements = [];
+      if (
+        preserveExistingElements &&
+        state.currentPlan &&
+        Array.isArray(state.currentPlan.elements) &&
+        state.currentPlan.elements.length > 0
+      ) {
+        elements = state.currentPlan.elements.map((item, idx) => ({
+          id: item.id || `el-${idx + 1}`,
+          title: item.title,
+          summary: item.summary
+        }));
+      } else {
+        elements = buildDefaultElements(effectiveTitle, notes);
+      }
+
+      const fallbackST = buildDefaultStrategiesAndTools(effectiveTitle, elements.length);
+      const activeStrategies = rawStrategies ? parseListLinesOrDelimiters(rawStrategies) : fallbackST.strategies;
+      const teachingTools = rawTools ? parseListLinesOrDelimiters(rawTools) : fallbackST.tools;
+
+      const plan = {
+        title: effectiveTitle,
+        grade,
+        subject,
+        date,
+        duration,
+        notes,
+        activeStrategies,
+        teachingTools,
+        elements,
+        attachment: state.attachment ? { ...state.attachment } : null,
+        assessment: { question, answer }
+      };
+
+      if (!question || !answer) {
+        const generated = buildDefaultAssessment(plan);
+        if (!question) question = generated.question;
+        if (!answer) answer = generated.answer;
+        plan.assessment = { question, answer };
+      }
+
+      return plan;
+    }
+
+    function syncPlanFromInputs(reRenderShowcase = true) {
+      const currentTitleInput = document.getElementById("lessonTitleInput")?.value.trim();
+      if (!currentTitleInput && !state.currentPlan && !state.attachment) {
+        renderElementsEditor([]);
+        return null;
+      }
+
+      const plan = buildPlanFromInputs(true);
+      state.currentPlan = plan;
+      renderElementsEditor(plan.elements);
+
+      if (reRenderShowcase) {
+        if (state.viewMode === "showcase") {
+          renderActiveShowcaseTab();
+        } else if (state.viewMode === "lessonplan") {
+          renderDetailedLessonPlan();
+        }
+      }
+      return plan;
+    }
+
+    function refreshAllDerivedOutputs(plan) {
+      if (!plan) return;
+      state.currentPlan = plan;
+      state.gameIndex = 0;
+      state.gameAnswered = false;
+      state.gameSelectedOption = null;
+      state.selectedMatchConcept = null;
+      state.matchedConceptIds = [];
+      renderElementsEditor(plan.elements || []);
+      renderDetailedLessonPlan();
+      renderActiveShowcaseTab();
+    }
+
+    function renderActiveShowcaseTab() {
+      const container = document.getElementById("showcaseContentArea");
+      if (!container) return;
+
+      const plan = state.currentPlan || buildPlanFromInputs(true);
+      state.currentPlan = plan;
+
+      switch (state.activeTab) {
+        case "mindmap":
+          container.innerHTML = renderMindmapHtml(plan);
+          break;
+        case "slides":
+          container.innerHTML = renderSlidesHtml(plan);
+          break;
+        case "video":
+          container.innerHTML = renderVideoSummaryHtml(plan);
+          break;
+        case "games":
+          container.innerHTML = renderGamesHtml(plan);
+          break;
+        case "smartboard":
+        default:
+          container.innerHTML = renderSmartboardHtml(plan);
+          break;
+      }
+    }
+
+    // =========================================================================
+    // 1. السبورة التفاعلية (مخصصة لعرض الدرس ومفاهيمه وسؤال التقييم فقط)
+    // =========================================================================
+    function renderSmartboardHtml(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+      const assessment = plan.assessment || buildDefaultAssessment(plan);
+
+      return `
+        <div class="rounded-3xl bg-[#163828] text-stone-50 p-6 sm:p-8 shadow-lg border-[8px] border-amber-900/90 ring-2 ring-amber-700/40 space-y-6">
+          <div class="border-b border-emerald-200/25 pb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-block rounded-full bg-emerald-950/80 text-emerald-200 border border-emerald-300/30 text-xs font-bold px-3 py-1 mb-2">
+                سبورة عرض الدرس
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white">${escapeHtml(plan.title)}</h2>
+            </div>
+            <div class="text-xs text-emerald-100/90 text-left space-y-1">
+              ${plan.grade ? `<div>الصف: <strong class="text-white">${escapeHtml(plan.grade)}</strong></div>` : ""}
+              ${plan.subject ? `<div>المادة: <strong class="text-white">${escapeHtml(plan.subject)}</strong></div>` : ""}
+            </div>
+          </div>
+
+          ${
+            plan.notes
+              ? `
+              <div class="rounded-2xl bg-[#1d4733] border border-emerald-200/20 p-4 sm:p-5">
+                <h3 class="text-xs font-extrabold text-amber-200 mb-1.5">ملخص الدرس وملاحظاته</h3>
+                <p class="text-sm sm:text-base text-stone-100 leading-relaxed">${escapeHtml(plan.notes)}</p>
+              </div>
+            `
+              : ""
+          }
+
+          <div class="space-y-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-amber-200">محاور ومفاهيم الدرس</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${elements
+                .map(
+                  (el, idx) => `
+                  <div class="rounded-2xl bg-[#122e21] border border-emerald-200/20 p-4 space-y-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-lg bg-amber-300/20 text-amber-200 text-xs font-extrabold flex items-center justify-center">
+                        ${idx + 1}
+                      </span>
+                      <h4 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(el.title)}</h4>
+                    </div>
+                    <p class="text-xs sm:text-sm text-emerald-50/90 leading-relaxed">${escapeHtml(el.summary)}</p>
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <!-- سؤال التقييم على السبورة -->
+          <div class="rounded-2xl bg-[#1f4e38] border border-amber-300/40 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-amber-200">❓ سؤال التقييم</span>
+              <button
+                type="button"
+                onclick="toggleAssessmentAnswer()"
+                class="rounded-xl bg-amber-300 hover:bg-amber-200 text-stone-950 text-xs font-extrabold px-3.5 py-1.5 transition"
+              >
+                ${state.showAssessmentAnswer ? "إخفاء الإجابة" : "إظهار الإجابة النموذجية"}
+              </button>
+            </div>
+            <p class="text-sm sm:text-base font-bold text-white leading-relaxed">${escapeHtml(assessment.question)}</p>
+            ${
+              state.showAssessmentAnswer
+                ? `
+                <div class="rounded-xl bg-[#112b1f] border border-emerald-300/35 p-3.5 text-xs sm:text-sm text-emerald-100 leading-relaxed">
+                  <strong class="text-amber-200">الإجابة النموذجية:</strong> ${escapeHtml(assessment.answer)}
+                </div>
+              `
+                : ""
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleAssessmentAnswer() {
+      state.showAssessmentAnswer = !state.showAssessmentAnswer;
+      renderActiveShowcaseTab();
+    }
+
+    // =========================================================================
+    // 2. الخريطة الذهنية
+    // =========================================================================
+    function renderMindmapHtml(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+
+      return `
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-8">
+          <div class="text-center space-y-1.5">
+            <span class="inline-block rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold px-3 py-1">
+              خريطة مفاهيم الدرس
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${escapeHtml(plan.title)}</h2>
+          </div>
+
+          <div class="flex flex-col items-center space-y-6">
+            <div class="rounded-3xl bg-indigo-600 text-white px-7 py-4 text-center shadow-md max-w-md">
+              <div class="text-[11px] font-bold text-indigo-200 mb-0.5">الفكرة المحورية</div>
+              <div class="text-base sm:text-lg font-extrabold">${escapeHtml(plan.title)}</div>
+            </div>
+
+            <div class="w-0.5 h-6 bg-slate-300"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+              ${elements
+                .map(
+                  (el, idx) => `
+                  <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 p-4 space-y-2 relative">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="rounded-full bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-0.5">
+                        فرع ${idx + 1}
+                      </span>
+                    </div>
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(el.title)}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(el.summary)}</p>
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. الشرائح التفاعلية وحركاتها
+    // =========================================================================
+    function buildSlidesFromPlan(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+      const slides = [
+        {
+          badge: "الشريحة 1 • المقدمة",
+          title: plan.title,
+          subtitle: [plan.grade, plan.subject].filter(Boolean).join(" — ") || "عرض تقديمي تعليمي",
+          points: [
+            plan.notes || `استكشاف المفاهيم الأساسية لدرس (${plan.title}).`,
+            `عدد محاور الدرس الرئيسية: ${elements.length} محاور.`
+          ]
+        }
+      ];
+
+      elements.forEach((el, idx) => {
+        slides.push({
+          badge: `الشريحة ${idx + 2} • محور ${idx + 1}`,
+          title: el.title,
+          subtitle: `من درس: ${plan.title}`,
+          points: [
+            el.summary,
+            `ربط مفهوم (${el.title}) بالخبرات العملية للطلاب.`
+          ]
+        });
+      });
+
+      const assessment = plan.assessment || buildDefaultAssessment(plan);
+      slides.push({
+        badge: `الشريحة ${slides.length + 1} • التقويم`,
+        title: "سؤال تقويم ختامي",
+        subtitle: plan.title,
+        points: [
+          assessment.question,
+          `الإجابة النموذجية: ${assessment.answer}`
+        ]
+      });
+
+      return slides;
+    }
+
+    function setSlideAnimation(slideIdx, animClass) {
+      state.slideAnimations[slideIdx] = animClass;
+      renderActiveShowcaseTab();
+      showToast("تم تحديث حركة الشريحة.");
+    }
+
+    function replayAllSlidesAnimations() {
+      const container = document.getElementById("showcaseContentArea");
+      if (!container) return;
+      renderActiveShowcaseTab();
+      showToast("تمت إعادة تشغيل حركات الشرائح.");
+    }
+
+    function renderSlidesHtml(plan) {
+      const slides = buildSlidesFromPlan(plan);
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">شرائح الدرس وحركاتها (${slides.length} شرائح)</h2>
+              <p class="text-xs text-slate-500">اختر حركة الدخول المناسبة لكل شريحة أو أعد تشغيل الحركات</p>
+            </div>
+            <button
+              type="button"
+              onclick="replayAllSlidesAnimations()"
+              class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold px-4 py-2 transition"
+            >
+              ↻ إعادة تشغيل الحركات
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${slides
+              .map((slide, idx) => {
+                const chosenAnim =
+                  Object.prototype.hasOwnProperty.call(state.slideAnimations, idx)
+                    ? state.slideAnimations[idx]
+                    : ANIMATION_OPTIONS[idx % 4].value;
+
+                return `
+                  <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between space-y-4">
+                    <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 min-h-[230px] flex flex-col justify-between ${escapeHtml(chosenAnim)}">
+                      <div class="space-y-2">
+                        <span class="inline-block rounded-full bg-white/15 text-indigo-200 text-[11px] font-bold px-3 py-0.5">
+                          ${escapeHtml(slide.badge)}
+                        </span>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-white">${escapeHtml(slide.title)}</h3>
+                        <p class="text-xs text-indigo-200">${escapeHtml(slide.subtitle)}</p>
+                      </div>
+                      <ul class="space-y-2 mt-4">
+                        ${slide.points
+                          .map(
+                            (pt) => `
+                            <li class="text-xs sm:text-sm text-slate-100 flex items-start gap-2 leading-relaxed">
+                              <span class="text-emerald-400 font-extrabold">•</span>
+                              <span>${escapeHtml(pt)}</span>
+                            </li>
+                          `
+                          )
+                          .join("")}
+                      </ul>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                      <span class="text-xs font-bold text-slate-600">حركة الدخول:</span>
+                      <select
+                        onchange="setSlideAnimation(${idx}, this.value)"
+                        class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-indigo-500"
+                      >
+                        ${ANIMATION_OPTIONS.map(
+                          (opt) =>
+                            `<option value="${escapeHtml(opt.value)}" ${opt.value === chosenAnim ? "selected" : ""}>${escapeHtml(opt.label)}</option>`
+                        ).join("")}
+                      </select>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. الملخص المرئي
+    // =========================================================================
+    function toggleVideoPreview() {
+      state.videoPlaying = !state.videoPlaying;
+      renderActiveShowcaseTab();
+    }
+
+    function renderVideoSummaryHtml(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+      const scenes = [
+        {
+          step: "المشهد 1",
+          title: `مدخل إلى درس: ${plan.title}`,
+          text: plan.notes || `التعريف بموضوع (${plan.title}) وأهميته.`
+        },
+        ...elements.map((el, idx) => ({
+          step: `المشهد ${idx + 2}`,
+          title: el.title,
+          text: el.summary
+        })),
+        {
+          step: `المشهد ${elements.length + 2}`,
+          title: "خلاصة وسؤال التقييم",
+          text: plan.assessment?.question || `مراجعة أهم ما ورد في درس (${plan.title}).`
+        }
+      ];
+
+      return `
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">الملخص المرئي للدرس</h2>
+              <p class="text-xs text-slate-500">تسلسل مرئي مبسط لمحاور الدرس من البداية إلى التقويم</p>
+            </div>
+            <button
+              type="button"
+              onclick="toggleVideoPreview()"
+              class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold px-4 py-2 transition"
+            >
+              ${state.videoPlaying ? "⏸ إيقاف التمييز المرئي" : "▶ تشغيل العرض المرئي"}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${scenes
+              .map(
+                (sc, i) => `
+                <div class="rounded-2xl border ${
+                  state.videoPlaying ? "border-indigo-400 bg-indigo-50/40 anim-pulse" : "border-slate-200 bg-slate-50/70"
+                } p-4 space-y-2 transition">
+                  <div class="flex items-center justify-between">
+                    <span class="rounded-full bg-slate-900 text-white text-[11px] font-extrabold px-2.5 py-0.5">
+                      ${escapeHtml(sc.step)}
+                    </span>
+                    <span class="text-xs font-bold text-slate-400">#${i + 1}</span>
+                  </div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(sc.title)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(sc.text)}</p>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. الألعاب التفاعلية
+    // =========================================================================
+    function switchGameMode(mode) {
+      state.gameMode = mode;
+      state.gameIndex = 0;
+      state.gameAnswered = false;
+      state.gameSelectedOption = null;
+      state.selectedMatchConcept = null;
+      state.matchedConceptIds = [];
+      renderActiveShowcaseTab();
+    }
+
+    function buildGameQuestions(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+      const questions = [];
+
+      elements.forEach((el, idx) => {
+        const distractors = elements
+          .filter((_, dIdx) => dIdx !== idx)
+          .map((d) => d.title);
+        while (distractors.length < 2) {
+          distractors.push(`مفهوم إضافي ${distractors.length + 1}`);
+        }
+        const options = [el.title, distractors[0], distractors[1]];
+        const rotated = options.map((_, oIdx) => options[(oIdx + idx) % options.length]);
+        const correctIndex = rotated.indexOf(el.title);
+
+        questions.push({
+          prompt: `أي محور من محاور درس "${plan.title}" يرتبط بالوصف التالي: "${el.summary}"؟`,
+          options: rotated,
+          correctIndex
+        });
+      });
+
+      if (questions.length === 0) {
+        questions.push({
+          prompt: `ما عنوان الدرس الحالي؟`,
+          options: [plan.title, "درس عام", "مراجعة سريعة"],
+          correctIndex: 0
+        });
+      }
+
+      return questions;
+    }
+
+    function buildTrueFalseQuestions(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+      const statements = [];
+
+      elements.forEach((el, idx) => {
+        const isTrueStatement = idx % 2 === 0;
+        if (isTrueStatement) {
+          statements.push({
+            statement: `في درس "${plan.title}"، يرتبط محور (${el.title}) بالمعنى التالي: "${el.summary}".`,
+            isTrue: true,
+            explanation: `عبارة صحيحة لأن هذا الوصف يخص محور (${el.title}).`
+          });
+        } else {
+          const otherEl = elements[(idx + 1) % elements.length];
+          const wrongSummary =
+            otherEl && otherEl.id !== el.id
+              ? otherEl.summary
+              : "مفهوم غير مرتبط بموضوع الدرس إطلاقاً.";
+          statements.push({
+            statement: `يعبّر محور (${el.title}) في درس "${plan.title}" عن: "${wrongSummary}".`,
+            isTrue: false,
+            explanation: `عبارة غير صحيحة؛ الصحيح لمحور (${el.title}) هو: ${el.summary}`
+          });
+        }
+      });
+
+      if (statements.length === 0) {
+        statements.push({
+          statement: `عنوان الدرس الحالي هو "${plan.title}".`,
+          isTrue: true,
+          explanation: "عبارة صحيحة."
+        });
+      }
+
+      return statements;
+    }
+
+    function answerGameOption(optionIdx) {
+      const plan = state.currentPlan || buildPlanFromInputs(true);
+      if (state.gameMode === "truefalse") {
+        const tfList = buildTrueFalseQuestions(plan);
+        const currentTf = tfList[state.gameIndex % tfList.length];
+        if (!currentTf || state.gameAnswered) return;
+        const chosenBool = optionIdx === 0;
+        state.gameAnswered = true;
+        state.gameSelectedOption = optionIdx;
+        if (chosenBool === currentTf.isTrue) {
+          state.gameScore += 10;
+          showToast("إجابة صحيحة! أحسنت (+10 نقاط)");
+        } else {
+          showToast("إجابة غير صحيحة، راجع التوضيح وحاول في السؤال التالي.");
+        }
+        renderActiveShowcaseTab();
+        return;
+      }
+
+      const questions = buildGameQuestions(plan);
+      const currentQ = questions[state.gameIndex % questions.length];
+      if (!currentQ || state.gameAnswered) return;
+
+      state.gameAnswered = true;
+      state.gameSelectedOption = optionIdx;
+      if (optionIdx === currentQ.correctIndex) {
+        state.gameScore += 10;
+        showToast("إجابة صحيحة! أحسنت (+10 نقاط)");
+      } else {
+        showToast("إجابة غير صحيحة، راجع المحور وحاول في السؤال التالي.");
+      }
+      renderActiveShowcaseTab();
+    }
+
+    function selectMatchConcept(conceptId) {
+      if (state.matchedConceptIds.includes(conceptId)) return;
+      state.selectedMatchConcept = conceptId;
+      renderActiveShowcaseTab();
+    }
+
+    function selectMatchSummary(conceptId) {
+      if (state.matchedConceptIds.includes(conceptId)) return;
+      if (!state.selectedMatchConcept) {
+        showToast("اختر المفهوم أولاً من العمود الأيمن.");
+        return;
+      }
+      if (state.selectedMatchConcept === conceptId) {
+        state.matchedConceptIds.push(conceptId);
+        state.selectedMatchConcept = null;
+        state.gameScore += 15;
+        showToast("ربط صحيح! أحسنت (+15 نقطة)");
+      } else {
+        state.selectedMatchConcept = null;
+        showToast("الربط غير متطابق، جرّب اختيار مفهوم ووصفه الصحيح.");
+      }
+      renderActiveShowcaseTab();
+    }
+
+    function nextGameQuestion() {
+      const plan = state.currentPlan || buildPlanFromInputs(true);
+      const list =
+        state.gameMode === "truefalse" ? buildTrueFalseQuestions(plan) : buildGameQuestions(plan);
+      state.gameIndex = (state.gameIndex + 1) % list.length;
+      state.gameAnswered = false;
+      state.gameSelectedOption = null;
+      renderActiveShowcaseTab();
+    }
+
+    function restartGameQuiz() {
+      state.gameIndex = 0;
+      state.gameScore = 0;
+      state.gameAnswered = false;
+      state.gameSelectedOption = null;
+      state.selectedMatchConcept = null;
+      state.matchedConceptIds = [];
+      renderActiveShowcaseTab();
+      showToast("تمت إعادة بدء الألعاب التفاعلية.");
+    }
+
+    function renderGamesHtml(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+
+      const gameModes = [
+        { id: "challenge", label: "🎯 تحدي المفاهيم" },
+        { id: "truefalse", label: "✅ صواب أم خطأ" },
+        { id: "match", label: "🔗 ربط المفهوم بالوصف" }
+      ];
+
+      let bodyHtml = "";
+
+      if (state.gameMode === "truefalse") {
+        const tfList = buildTrueFalseQuestions(plan);
+        const safeIdx = state.gameIndex % tfList.length;
+        const item = tfList[safeIdx];
+
+        bodyHtml = `
+          <div class="space-y-4">
+            <div class="text-xs font-bold text-slate-500">العبارة ${safeIdx + 1} من ${tfList.length}</div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">${escapeHtml(item.statement)}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${["صواب ✓", "خطأ ✗"]
+                .map((lbl, idx) => {
+                  let cls =
+                    "rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-900 p-4 text-sm font-extrabold text-center transition";
+                  if (state.gameAnswered) {
+                    const correctIdx = item.isTrue ? 0 : 1;
+                    if (idx === correctIdx) {
+                      cls =
+                        "rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 p-4 text-sm font-extrabold text-center transition";
+                    } else if (idx === state.gameSelectedOption) {
+                      cls =
+                        "rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-950 p-4 text-sm font-extrabold text-center transition";
+                    } else {
+                      cls =
+                        "rounded-2xl border border-slate-200 bg-slate-50/60 text-slate-400 p-4 text-sm font-bold text-center transition";
+                    }
+                  }
+                  return `<button type="button" onclick="answerGameOption(${idx})" class="${cls}">${escapeHtml(lbl)}</button>`;
+                })
+                .join("")}
+            </div>
+            ${
+              state.gameAnswered
+                ? `
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-700 font-semibold">
+                  ${escapeHtml(item.explanation)}
+                </div>
+                <div class="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onclick="nextGameQuestion()"
+                    class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 transition"
+                  >
+                    العبارة التالية ←
+                  </button>
+                </div>
+              `
+                : ""
+            }
+          </div>
+        `;
+      } else if (state.gameMode === "match") {
+        const shuffledSummaries = [...elements].sort((a, b) =>
+          String(a.title).localeCompare(String(b.title), "ar")
+        );
+        const allMatched =
+          elements.length > 0 && state.matchedConceptIds.length >= elements.length;
+
+        bodyHtml = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <span>اختر المفهوم أولاً ثم اضغط على الوصف المناسب له (${state.matchedConceptIds.length} / ${elements.length})</span>
+              ${
+                allMatched
+                  ? `<span class="rounded-full bg-emerald-100 text-emerald-800 font-extrabold px-3 py-1">🎉 أحسنت! تمت مطابقة جميع المفاهيم</span>`
+                  : ""
+              }
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-2.5">
+                <div class="text-xs font-extrabold text-indigo-900">المفاهيم والمحاور</div>
+                ${elements
+                  .map((el) => {
+                    const isMatched = state.matchedConceptIds.includes(el.id);
+                    const isSelected = state.selectedMatchConcept === el.id;
+                    const cls = isMatched
+                      ? "w-full text-right rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 p-3.5 text-xs sm:text-sm font-extrabold"
+                      : isSelected
+                      ? "w-full text-right rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-950 p-3.5 text-xs sm:text-sm font-extrabold"
+                      : "w-full text-right rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50/50 text-slate-900 p-3.5 text-xs sm:text-sm font-bold transition";
+                    return `
+                      <button type="button" onclick="selectMatchConcept('${escapeHtml(el.id)}')" class="${cls}">
+                        ${escapeHtml(el.title)} ${isMatched ? "✓" : ""}
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
+
+              <div class="space-y-2.5">
+                <div class="text-xs font-extrabold text-emerald-900">الأوصاف والشرح</div>
+                ${shuffledSummaries
+                  .map((el) => {
+                    const isMatched = state.matchedConceptIds.includes(el.id);
+                    const cls = isMatched
+                      ? "w-full text-right rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 p-3.5 text-xs sm:text-sm font-semibold"
+                      : "w-full text-right rounded-2xl border border-slate-200 bg-white hover:bg-emerald-50/50 text-slate-700 p-3.5 text-xs sm:text-sm leading-relaxed transition";
+                    return `
+                      <button type="button" onclick="selectMatchSummary('${escapeHtml(el.id)}')" class="${cls}">
+                        ${escapeHtml(el.summary)}
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const questions = buildGameQuestions(plan);
+        const safeIdx = state.gameIndex % questions.length;
+        const q = questions[safeIdx];
+
+        bodyHtml = `
+          <div class="space-y-4">
+            <div class="text-xs font-bold text-slate-500">السؤال ${safeIdx + 1} من ${questions.length}</div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">${escapeHtml(q.prompt)}</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${q.options
+                .map((opt, idx) => {
+                  let cls =
+                    "rounded-2xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-900 p-4 text-xs sm:text-sm font-extrabold text-right transition";
+                  if (state.gameAnswered) {
+                    if (idx === q.correctIndex) {
+                      cls =
+                        "rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 p-4 text-xs sm:text-sm font-extrabold text-right transition";
+                    } else if (idx === state.gameSelectedOption) {
+                      cls =
+                        "rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-950 p-4 text-xs sm:text-sm font-extrabold text-right transition";
+                    } else {
+                      cls =
+                        "rounded-2xl border border-slate-200 bg-slate-50/60 text-slate-400 p-4 text-xs sm:text-sm font-bold text-right transition";
+                    }
+                  }
+
+                  return `
+                    <button
+                      type="button"
+                      onclick="answerGameOption(${idx})"
+                      class="${cls}"
+                    >
+                      ${escapeHtml(opt)}
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+
+            ${
+              state.gameAnswered
+                ? `
+                <div class="flex justify-end pt-2">
+                  <button
+                    type="button"
+                    onclick="nextGameQuestion()"
+                    class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 transition"
+                  >
+                    السؤال التالي ←
+                  </button>
+                </div>
+              `
+                : ""
+            }
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div class="space-y-2">
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">الألعاب التفاعلية للدرس</h2>
+              <div class="flex flex-wrap items-center gap-2">
+                ${gameModes
+                  .map(
+                    (m) => `
+                    <button
+                      type="button"
+                      onclick="switchGameMode('${escapeHtml(m.id)}')"
+                      class="rounded-xl text-xs font-extrabold px-3.5 py-1.5 transition ${
+                        state.gameMode === m.id
+                          ? "bg-indigo-600 text-white"
+                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      }"
+                    >
+                      ${escapeHtml(m.label)}
+                    </button>
+                  `
+                  )
+                  .join("")}
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="rounded-full bg-amber-100 text-amber-900 text-xs sm:text-sm font-extrabold px-4 py-1.5">
+                النقاط: ${state.gameScore}
+              </span>
+              <button
+                type="button"
+                onclick="restartGameQuiz()"
+                class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 transition"
+              >
+                إعادة البدء
+              </button>
+            </div>
+          </div>
+
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. خطة الدرس التفصيلية
+    // =========================================================================
+    function openDetailedLessonPlan() {
+      const plan = buildPlanFromInputs(true);
+      if (!plan.title) {
+        showToast("أدخل عنوان الدرس أولاً.");
+        return;
+      }
+      state.currentPlan = plan;
+      switchViewMode("lessonplan");
+    }
+
+    function renderDetailedLessonPlanHtml(plan) {
+      const elements = Array.isArray(plan.elements) ? plan.elements : [];
+      const strategies =
+        Array.isArray(plan.activeStrategies) && plan.activeStrategies.length > 0
+          ? plan.activeStrategies
+          : buildDefaultStrategiesAndTools(plan.title, elements.length).strategies;
+      const tools =
+        Array.isArray(plan.teachingTools) && plan.teachingTools.length > 0
+          ? plan.teachingTools
+          : buildDefaultStrategiesAndTools(plan.title, elements.length).tools;
+      const assessment = plan.assessment || buildDefaultAssessment(plan);
+
+      const totalMinutes = Number(plan.duration) || 45;
+      const introMinutes = Math.max(5, Math.round(totalMinutes * 0.15));
+      const evalMinutes = Math.max(5, Math.round(totalMinutes * 0.2));
+      const bodyMinutes = Math.max(10, totalMinutes - introMinutes - evalMinutes);
+      const perAxisMinutes = elements.length > 0 ? Math.max(3, Math.round(bodyMinutes / elements.length)) : bodyMinutes;
+
+      let cursorMinute = 0;
+      const formatSlot = (start, span) => {
+        const end = start + span;
+        return `${start}–${end} د (${span} د)`;
+      };
+
+      const introSlot = formatSlot(cursorMinute, introMinutes);
+      cursorMinute += introMinutes;
+
+      const elementRowsHtml = elements
+        .map((el, idx) => {
+          const span =
+            idx === elements.length - 1
+              ? Math.max(3, bodyMinutes - perAxisMinutes * (elements.length - 1))
+              : perAxisMinutes;
+          const slotLabel = formatSlot(cursorMinute, span);
+          cursorMinute += span;
+          const chosenStrategy = strategies[(idx + 1) % strategies.length] || "التعلم التعاوني";
+          const chosenTool = tools[idx % tools.length] || "السبورة التفاعلية";
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="p-3.5 font-extrabold text-slate-400 text-center">${idx + 2}</td>
+              <td class="p-3.5 font-extrabold text-slate-900">
+                <div>شرح المحور (${idx + 1})</div>
+                <div class="text-xs font-bold text-indigo-700 mt-0.5">${escapeHtml(el.title)}</div>
+              </td>
+              <td class="p-3.5 font-bold text-indigo-700 whitespace-nowrap">
+                <span class="inline-block rounded-lg bg-indigo-50 px-2.5 py-1 text-xs">${escapeHtml(slotLabel)}</span>
+              </td>
+              <td class="p-3.5 text-slate-700 leading-relaxed">
+                عرض وشرح مفهوم (${escapeHtml(el.title)}) وتوضيح نقاطه: ${escapeHtml(el.summary)} وطرح أسئلة سابرة للفهم.
+              </td>
+              <td class="p-3.5 text-slate-700 leading-relaxed">
+                يناقش الطلاب المحور، يدوّنون الملاحظات الأساسية، ويشاركون بأمثلة أو حلول ضمن مجموعاتهم.
+              </td>
+              <td class="p-3.5 text-slate-600 leading-relaxed">
+                <div class="font-bold text-slate-800">${escapeHtml(chosenStrategy)}</div>
+                <div class="text-xs text-slate-500 mt-0.5">الوسيلة: ${escapeHtml(chosenTool)}</div>
+              </td>
+              <td class="p-3.5 text-emerald-800 bg-emerald-50/40 text-xs font-semibold leading-relaxed">
+                إجابة 80% من الطلاب بدقة على أسئلة الفهم المرتبطة بـ (${escapeHtml(el.title)}).
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      const evalSlot = formatSlot(cursorMinute, evalMinutes);
+
+      return `
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="border-b border-slate-200 pb-5 grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="md:col-span-2 space-y-1">
+              <span class="inline-block rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold px-3 py-1">
+                خطة درس معتمدة
+              </span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${escapeHtml(plan.title)}</h2>
+              <p class="text-xs sm:text-sm text-slate-600">
+                ${escapeHtml(plan.notes || `خطة تفصيلية لتنفيذ درس (${plan.title}) وتحقيق أهدافه التعليمية.`)}
+              </p>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1.5">
+              <div><span class="text-slate-500">الصف الدراسي:</span> <strong class="text-slate-900">${escapeHtml(plan.grade || "غير محدد")}</strong></div>
+              <div><span class="text-slate-500">المادة:</span> <strong class="text-slate-900">${escapeHtml(plan.subject || "غير محددة")}</strong></div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1.5">
+              <div><span class="text-slate-500">التاريخ:</span> <strong class="text-slate-900">${escapeHtml(plan.date || "اليوم")}</strong></div>
+              <div><span class="text-slate-500">زمن الحصة:</span> <strong class="text-indigo-700">${escapeHtml(totalMinutes)} دقيقة</strong></div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-base font-extrabold text-slate-900">🎯 الأهداف التعليمية للدرس</h3>
+            <div class="rounded-2xl bg-indigo-50/50 border border-indigo-100 p-4">
+              <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm text-slate-800 font-semibold">
+                <li>أن يتعرف الطالب على مفهوم درس (${escapeHtml(plan.title)}) ويحدد عناصره الأساسية بدقة.</li>
+                ${elements
+                  .map(
+                    (el) =>
+                      `<li>أن يوضّح الطالب (${escapeHtml(el.title)}) ويطبّق مفاهيمه في مواقف تعليمية مناسبة.</li>`
+                  )
+                  .join("")}
+                <li>أن يجيب الطالب عن أسئلة التقويم المرتبطة بمحتوى الدرس بوضوح.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-3">
+              <h3 class="text-sm sm:text-base font-extrabold text-indigo-900">⚡ استراتيجيات التعلم النشط</h3>
+              <ul class="space-y-2">
+                ${strategies
+                  .map(
+                    (st, i) => `
+                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800">
+                      <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                      <span>${escapeHtml(st)}</span>
+                    </li>
+                  `
+                  )
+                  .join("")}
+              </ul>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-3">
+              <h3 class="text-sm sm:text-base font-extrabold text-emerald-900">🧰 الوسائل التعليمية والمصادر</h3>
+              <ul class="space-y-2">
+                ${tools
+                  .map(
+                    (tl, i) => `
+                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800">
+                      <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                      <span>${escapeHtml(tl)}</span>
+                    </li>
+                  `
+                  )
+                  .join("")}
+              </ul>
+              ${
+                plan.attachment
+                  ? `<div class="pt-2 border-t border-slate-200 text-xs text-slate-600">
+                      ملف مرفق بالدرس: <strong class="text-slate-900">${escapeHtml(plan.attachment.name)}</strong> (${escapeHtml(formatFileSize(plan.attachment.size))})
+                    </div>`
+                  : ""
+              }
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-slate-900">🕒 جدول تنفيذ الحصة وإدارة الوقت التفصيلي</h3>
+              <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                <span class="rounded-full bg-slate-100 text-slate-700 px-3 py-1">التمهيد: ${introMinutes} د</span>
+                <span class="rounded-full bg-indigo-50 text-indigo-700 px-3 py-1">الشرح والأنشطة: ${bodyMinutes} د</span>
+                <span class="rounded-full bg-emerald-50 text-emerald-700 px-3 py-1">التقويم والختام: ${evalMinutes} د</span>
+              </div>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-right border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-800 font-extrabold border-b border-slate-200">
+                    <th class="p-3.5 text-center">#</th>
+                    <th class="p-3.5">مرحلة الحصة</th>
+                    <th class="p-3.5">الإطار الزمني</th>
+                    <th class="p-3.5">دور المعلم وإجراءات التنفيذ</th>
+                    <th class="p-3.5">نشاط المتعلم وتفاعله</th>
+                    <th class="p-3.5">الاستراتيجية والوسيلة</th>
+                    <th class="p-3.5">مؤشر التحقق من الإنجاز</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr class="hover:bg-slate-50/80 transition">
+                    <td class="p-3.5 font-extrabold text-slate-400 text-center">1</td>
+                    <td class="p-3.5 font-extrabold text-slate-900">
+                      <div>التمهيد والتهيئة الذهنية</div>
+                      <div class="text-xs font-normal text-slate-500 mt-0.5">جذب الانتباه وربط الخبرات</div>
+                    </td>
+                    <td class="p-3.5 font-bold text-indigo-700 whitespace-nowrap">
+                      <span class="inline-block rounded-lg bg-indigo-50 px-2.5 py-1 text-xs">${escapeHtml(introSlot)}</span>
+                    </td>
+                    <td class="p-3.5 text-slate-700 leading-relaxed">
+                      يرحّب المعلم بالطلاب، يطرح سؤالاً تمهيدياً محفزاً حول (${escapeHtml(plan.title)})، ويربطه بخبراتهم السابقة ويوضح أهداف الدرس.
+                    </td>
+                    <td class="p-3.5 text-slate-700 leading-relaxed">
+                      يستمع الطلاب، يطرحون أفكارهم وتوقعاتهم حول موضوع الدرس، ويستعدون للمشاركة النشطة.
+                    </td>
+                    <td class="p-3.5 text-slate-600 leading-relaxed">
+                      <div class="font-bold text-slate-800">${escapeHtml(strategies[0] || "العصف الذهني")}</div>
+                      <div class="text-xs text-slate-500 mt-0.5">الوسيلة: ${escapeHtml(tools[0] || "السبورة التفاعلية")}</div>
+                    </td>
+                    <td class="p-3.5 text-emerald-800 bg-emerald-50/40 text-xs font-semibold leading-relaxed">
+                      تفاعل الطلاب مع التمهيد وتحديد الفكرة العامة للدرس بشكل سليم.
+                    </td>
+                  </tr>
+                  ${elementRowsHtml}
+                  <tr class="hover:bg-slate-50/80 transition">
+                    <td class="p-3.5 font-extrabold text-slate-400 text-center">${elements.length + 2}</td>
+                    <td class="p-3.5 font-extrabold text-slate-900">
+                      <div>التقويم الختامي والغلق</div>
+                      <div class="text-xs font-normal text-slate-500 mt-0.5">قياس الأثر وتلخيص الدرس</div>
+                    </td>
+                    <td class="p-3.5 font-bold text-emerald-700 whitespace-nowrap">
+                      <span class="inline-block rounded-lg bg-emerald-50 px-2.5 py-1 text-xs">${escapeHtml(evalSlot)}</span>
+                    </td>
+                    <td class="p-3.5 text-slate-700 leading-relaxed">
+                      يطرح المعلم سؤال التقويم: (${escapeHtml(assessment.question)})، يتابع إجابات الطلاب، ويقدّم التغذية الراجعة ويختم بخلاصة الدرس.
+                    </td>
+                    <td class="p-3.5 text-slate-700 leading-relaxed">
+                      يجيب الطلاب عن سؤال التقويم، يراجعون أبرز المفاهيم، ويقيّمون مدى استيعابهم لمحاور الحصة.
+                    </td>
+                    <td class="p-3.5 text-slate-600 leading-relaxed">
+                      <div class="font-bold text-slate-800">${escapeHtml(strategies[strategies.length - 1] || "التقويم التكويني")}</div>
+                      <div class="text-xs text-slate-500 mt-0.5">الإجابة النموذجية: ${escapeHtml(assessment.answer)}</div>
+                    </td>
+                    <td class="p-3.5 text-emerald-800 bg-emerald-50/40 text-xs font-semibold leading-relaxed">
+                      تمكّن غالبية الطلاب من الإجابة عن سؤال التقويم وتلخيص نقاط الدرس الرئيسية.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDetailedLessonPlan() {
+      const target = document.getElementById("lessonPlanContentArea");
+      if (!target) return;
+      const plan = state.currentPlan || buildPlanFromInputs(true);
+      state.currentPlan = plan;
+      target.innerHTML = renderDetailedLessonPlanHtml(plan);
+    }
+
+    // =========================================================================
+    // 7. إرفاق الملفات واستخراج العنوان والصف والمادة والمفاهيم (صورة / وورد / PDF)
+    // =========================================================================
+    function handleDragOver(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const dropZone = document.getElementById("dropZone");
+      if (dropZone) {
+        dropZone.classList.add("border-indigo-500", "bg-indigo-50");
+      }
+    }
+
+    function handleDragLeave(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const dropZone = document.getElementById("dropZone");
+      if (dropZone) {
+        dropZone.classList.remove("border-indigo-500", "bg-indigo-50");
+      }
+    }
+
+    function handleDrop(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const dropZone = document.getElementById("dropZone");
+      if (dropZone) {
+        dropZone.classList.remove("border-indigo-500", "bg-indigo-50");
+      }
+      const files = event.dataTransfer?.files;
+      if (files && files.length > 0) {
+        processUploadedFile(files[0]);
+      }
+    }
+
+    function handleFileSelect(event) {
+      const files = event.target?.files;
+      if (files && files.length > 0) {
+        processUploadedFile(files[0]);
+      }
+    }
+
+    function clearAttachment(showMsg = true) {
+      state.attachment = null;
+      const fileInput = document.getElementById("lessonFileInput");
+      if (fileInput) fileInput.value = "";
+      const card = document.getElementById("attachmentPreviewCard");
+      const removeBtn = document.getElementById("removeAttachmentBtn");
+      const statusText = document.getElementById("extractionStatusText");
+      if (card) card.classList.add("hidden");
+      if (removeBtn) removeBtn.classList.add("hidden");
+      if (statusText) statusText.textContent = "";
+      if (state.currentPlan) {
+        state.currentPlan.attachment = null;
+      }
+      if (showMsg) {
+        showToast("تمت إزالة الملف المرفق.");
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("تعذر قراءة الملف."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readFileAsArrayBuffer(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("تعذر قراءة بيانات الملف."));
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function readFileAsText(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("تعذر قراءة النص."));
+        reader.readAsText(file, "UTF-8");
+      });
+    }
+
+    function renderAttachmentUi(att) {
+      const card = document.getElementById("attachmentPreviewCard");
+      const removeBtn = document.getElementById("removeAttachmentBtn");
+      const thumbBox = document.getElementById("attachmentThumbBox");
+      const nameText = document.getElementById("attachmentNameText");
+      const metaText = document.getElementById("attachmentMetaText");
+      const badge = document.getElementById("attachmentStatusBadge");
+
+      if (!card || !att) return;
+      card.classList.remove("hidden");
+      if (removeBtn) removeBtn.classList.remove("hidden");
+      if (nameText) nameText.textContent = att.name;
+      if (metaText) metaText.textContent = `${att.type || "ملف"} • ${formatFileSize(att.size)}`;
+      if (badge) badge.textContent = att.extracted ? "تم التعرف والاستخراج" : "مرفق";
+
+      if (thumbBox) {
+        if (att.type && att.type.startsWith("image/") && att.dataUrl) {
+          thumbBox.innerHTML = `<img src="${escapeHtml(att.dataUrl)}" alt="معاينة الملف" class="w-full h-full object-cover" />`;
+        } else if (att.type === "application/pdf" || /\.pdf$/i.test(att.name)) {
+          thumbBox.textContent = "📕";
+        } else if (/\.docx?$/i.test(att.name)) {
+          thumbBox.textContent = "📘";
+        } else {
+          thumbBox.textContent = "📄";
+        }
+      }
+    }
+
+    function decodeXmlEntities(str) {
+      return String(str || "")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'");
+    }
+
+    function parseXmlLines(xmlString) {
+      if (!xmlString) return [];
+      try {
+        if (typeof DOMParser === "function") {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(xmlString, "text/xml");
+          const paragraphs = Array.from(doc.getElementsByTagName("*")).filter((el) =>
+            /^(w:p|p)$/i.test(el.nodeName)
+          );
+          if (paragraphs.length > 0) {
+            const parsedLines = paragraphs
+              .map((p) => {
+                const txt = Array.from(p.getElementsByTagName("*"))
+                  .filter((child) => /^(w:t|w:delText|t)$/i.test(child.nodeName))
+                  .map((tNode) => tNode.textContent || "")
+                  .join("");
+                return txt.replace(/\s+/g, " ").trim();
+              })
+              .filter(Boolean);
+            if (parsedLines.length > 0) return parsedLines;
+          }
+        }
+      } catch (_) {
+        // نستخدم التقسيم النصي الاحتياطي
+      }
+
+      return xmlString
+        .split(/<\/(?:w:p|p)>/i)
+        .map((p) =>
+          Array.from(p.matchAll(/<(?:w:t|w:delText)[^>]*>([\s\S]*?)<\/(?:w:t|w:delText)>/g))
+            .map((m) => decodeXmlEntities(m[1]))
+            .join("")
+            .replace(/\s+/g, " ")
+            .trim()
+        )
+        .filter(Boolean);
+    }
+
+    async function extractTextFromDocxFile(file) {
+      try {
+        if (typeof window.JSZip === "function") {
+          const buf = await readFileAsArrayBuffer(file);
+          const zip = await window.JSZip.loadAsync(buf);
+          const xmlCandidates = [
+            zip.file("word/document.xml"),
+            zip.file("word/header1.xml"),
+            zip.file("word/header2.xml"),
+            zip.file("word/footer1.xml")
+          ].filter(Boolean);
+
+          const allLines = [];
+          for (const xmlEntry of xmlCandidates) {
+            const xmlContent = await xmlEntry.async("string");
+            const lines = parseXmlLines(xmlContent);
+            allLines.push(...lines);
+          }
+
+          if (allLines.length > 0) {
+            return Array.from(new Set(allLines)).join("\n");
+          }
+        }
+      } catch (_) {
+        // ننتقل إلى الاحتياطي النصي
+      }
+      const raw = await readFileAsText(file).catch(() => "");
+      return extractReadableTextFromBinary(raw);
+    }
+
+    async function extractTextAndImagesFromPdfFile(file) {
+      const result = { text: "", pageImages: [] };
+      try {
+        const ready = await ensurePdfJsReady();
+        if (ready && window.pdfjsLib && typeof window.pdfjsLib.getDocument === "function") {
+          const buf = await readFileAsArrayBuffer(file);
+          const loadingTask = window.pdfjsLib.getDocument({ data: buf });
+          const pdfDoc = await loadingTask.promise;
+          const maxPages = Math.min(pdfDoc.numPages || 1, 6);
+          const pagesText = [];
+
+          for (let pageNum = 1; pageNum <= maxPages; pageNum++) {
+            const page = await pdfDoc.getPage(pageNum);
+            const textContent = await page.getTextContent();
+            const strings = (textContent.items || [])
+              .map((item) => (item && typeof item.str === "string" ? item.str : ""))
+              .filter(Boolean);
+            if (strings.length > 0) {
+              pagesText.push(strings.join(" "));
+            }
+
+            if (pageNum <= 3 && typeof document.createElement === "function") {
+              try {
+                const viewport = page.getViewport({ scale: 1.2 });
+                const canvas = document.createElement("canvas");
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                const ctx = canvas.getContext("2d");
+                if (ctx) {
+                  await page.render({ canvasContext: ctx, viewport }).promise;
+                  const imgDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+                  const match = imgDataUrl.match(/^data:image\/jpeg;base64,(.+)$/);
+                  if (match && match[1]) {
+                    result.pageImages.push(match[1]);
+                  }
+                }
+              } catch (_) {
+                // تجاهل فشل تحويل صفحة واحدة إلى صورة
+              }
+            }
+          }
+
+          result.text = pagesText.join("\n").replace(/[ \t]+/g, " ").trim();
+          if (result.text.length > 5 || result.pageImages.length > 0) {
+            return result;
+          }
+        }
+      } catch (_) {
+        // ننتقل إلى الاحتياطي النصي
+      }
+
+      const raw = await readFileAsText(file).catch(() => "");
+      result.text = extractReadableTextFromBinary(raw);
+      return result;
+    }
+
+    function extractReadableTextFromBinary(rawText) {
+      const xmlTextMatches = Array.from(String(rawText || "").matchAll(/<w:t[^>]*>([^<]+)<\/w:t>/g)).map(
+        (m) => decodeXmlEntities(m[1])
+      );
+      if (xmlTextMatches.length > 0) {
+        return xmlTextMatches.join(" ").replace(/\s+/g, " ").trim();
+      }
+      return String(rawText || "")
+        .replace(/[^\u0600-\u06FFa-zA-Z0-9\s.,:؛؟!()\-_\n]/g, " ")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n{2,}/g, "\n")
+        .trim();
+    }
+
+    function detectGradeAndSubjectFromString(text) {
+      const src = String(text || "");
+      const gradeMatch = src.match(
+        /(الصف\s+(الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر|الحادي\s*عشر|الثاني\s*عشر|\d+)(?:\s+(الابتدائي|الإعدادي|المتوسط|الثانوي))?|المرحلة\s+(الابتدائية|الإعدادية|المتوسطة|الثانوية)|أولى\s+(ابتدائي|إعدادي|متوسط|ثانوي)|ثانية\s+(ابتدائي|إعدادي|متوسط|ثانوي)|ثالثة\s+(ابتدائي|إعدادي|متوسط|ثانوي))/i
+      );
+      const subjectMatch = src.match(
+        /(الرياضيات|العلوم|اللغة\s+العربية|اللغة\s+الإنجليزية|الحاسب\s+الآلي|الحاسوب|تقنية\s+المعلومات|تكنولوجيا\s+المعلومات|الاجتماعيات|الدراسات\s+الاجتماعية|التاريخ|الجغرافيا|التربية\s+الإسلامية|الفيزياء|الكيمياء|الأحياء|البرمجة)/i
+      );
+      return {
+        grade: gradeMatch ? gradeMatch[0].trim() : "",
+        subject: subjectMatch ? subjectMatch[0].trim() : ""
+      };
+    }
+
+    function parseLessonDataFromText(rawText) {
+      const lines = String(rawText || "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 1);
+
+      let title = "";
+      let grade = "";
+      let subject = "";
+      let notes = "";
+      const concepts = [];
+
+      for (const line of lines) {
+        if (!title && /^(عنوان\s*(الدرس)?|الموضوع|العنوان|اسم\s*الدرس|الدرس)\s*[:：\-]/i.test(line)) {
+          title = line
+            .replace(/^(عنوان\s*(الدرس)?|الموضوع|العنوان|اسم\s*الدرس|الدرس)\s*[:：\-]\s*/i, "")
+            .trim();
+          continue;
+        }
+        if (!grade && /^(الصف|المرحلة|الصف\s*الدراسي|المرحلة\s*الدراسية)\s*[:：\-]/i.test(line)) {
+          grade = line
+            .replace(/^(الصف|المرحلة|الصف\s*الدراسي|المرحلة\s*الدراسية)\s*[:：\-]\s*/i, "")
+            .trim();
+          continue;
+        }
+        if (!subject && /^(المادة|المقرر|المادة\s*الدراسية|التخصص)\s*[:：\-]/i.test(line)) {
+          subject = line
+            .replace(/^(المادة|المقرر|المادة\s*الدراسية|التخصص)\s*[:：\-]\s*/i, "")
+            .trim();
+          continue;
+        }
+
+        const detected = detectGradeAndSubjectFromString(line);
+        if (!grade && detected.grade) grade = detected.grade;
+        if (!subject && detected.subject) subject = detected.subject;
+
+        if (!notes && /^(ملاحظات|ملخص|الأهداف|الهدف|تمهيد)\s*[:：\-]/i.test(line)) {
+          notes = line.replace(/^(ملاحظات|ملخص|الأهداف|الهدف|تمهيد)\s*[:：\-]\s*/i, "").trim();
+          continue;
+        }
+
+        const cleanItem = line.replace(/^([\-\*•▪▸►◆]|\d+[\.\)\-:])\s*/, "").trim();
+
+        if (cleanItem.length >= 3 && cleanItem.length <= 120) {
+          concepts.push(cleanItem);
+        }
+      }
+
+      if (!title && lines.length > 0) {
+        const candidateLine =
+          lines.find((l) => {
+            const det = detectGradeAndSubjectFromString(l);
+            return !det.grade && !det.subject && l.length <= 90;
+          }) || lines[0];
+        title = candidateLine.slice(0, 80);
+      }
+
+      const filteredConcepts = concepts
+        .filter((c) => c !== title && c !== grade && c !== subject)
+        .slice(0, 8)
+        .map((c, idx) => {
+          const parts = c.split(/[:：\-–]/);
+          const conceptTitle = (parts[0] || c).trim().slice(0, 70);
+          const conceptSummary =
+            parts.slice(1).join(" - ").trim() ||
+            `شرح وتوضيح محور (${conceptTitle}) ضمن درس (${title || "الدرس"}).`;
+          return {
+            id: `ext-${Date.now()}-${idx}`,
+            title: conceptTitle,
+            summary: conceptSummary
+          };
+        });
+
+      if (!notes && filteredConcepts.length > 0) {
+        notes = `محاور مستخرجة من الملف المرفق: ${filteredConcepts.map((x) => x.title).join(" • ")}.`;
+      }
+
+      return {
+        title,
+        grade,
+        subject,
+        notes,
+        elements: filteredConcepts
+      };
+    }
+
+    function applyStructuredExtractionToLesson(extracted) {
+      if (!extracted) return;
+
+      const titleEl = document.getElementById("lessonTitleInput");
+      const gradeEl = document.getElementById("lessonGradeInput");
+      const subjEl = document.getElementById("lessonSubjectInput");
+      const notesEl = document.getElementById("lessonNotesInput");
+
+      if (extracted.title && titleEl) titleEl.value = extracted.title;
+      if (extracted.grade && gradeEl) gradeEl.value = extracted.grade;
+      if (extracted.subject && subjEl) subjEl.value = extracted.subject;
+      if (extracted.notes && notesEl) notesEl.value = extracted.notes;
+
+      setTodayDateIfEmpty();
+
+      const plan = buildPlanFromInputs(false);
+      if (extracted.title) plan.title = extracted.title;
+      if (extracted.grade) plan.grade = extracted.grade;
+      if (extracted.subject) plan.subject = extracted.subject;
+      if (extracted.notes) plan.notes = extracted.notes;
+
+      if (Array.isArray(extracted.elements) && extracted.elements.length > 0) {
+        plan.elements = extracted.elements;
+      }
+
+      const generatedQ = buildDefaultAssessment(plan);
+      plan.assessment = generatedQ;
+      const qInput = document.getElementById("assessmentQuestionInput");
+      const aInput = document.getElementById("assessmentAnswerInput");
+      if (qInput) qInput.value = generatedQ.question;
+      if (aInput) aInput.value = generatedQ.answer;
+
+      state.showAssessmentAnswer = false;
+      refreshAllDerivedOutputs(plan);
+    }
+
+    async function fetchWithExponentialBackoff(url, options, maxRetries = 3) {
+      let delayMs = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const response = await fetch(url, options);
+        if (response.ok) {
+          return response;
+        }
+        if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+          await new Promise((r) => setTimeout(r, delayMs));
+          delayMs *= 2;
+          continue;
+        }
+        throw new Error(`فشل الاستخراج الذكي (${response.status})`);
+      }
+      throw new Error("تعذر إتمام طلب الاستخراج الذكي.");
+    }
+
+    async function extractLessonWithGeminiFromBase64(
+      dataUrl,
+      mimeType,
+      fileName,
+      extraTextContext = "",
+      renderedPageImages = []
+    ) {
+      const base64Match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+      const resolvedMime = mimeType || (base64Match ? base64Match[1] : "application/octet-stream");
+      const base64Data = base64Match ? base64Match[2] : "";
+
+      const systemPrompt =
+        "أنت خبير تربوي ومحلل محتوى تعليمي. استخرج من الملفات والمستندات المرفقة عنوان الدرس والصف والمادة والملاحظات والمفاهيم الأساسية بدقة ووضوح باللغة العربية وأعد النتيجة بصيغة JSON صالحة فقط.";
+
+      const promptText = `
+حلّل الملف المرفق (${fileName}) بدقة واستخرج منه باللغة العربية:
+1. "title": عنوان الدرس أو الموضوع الرئيسي.
+2. "grade": الصف أو المرحلة الدراسية (مثلاً: الصف السادس الابتدائي، الصف الأول الثانوي).
+3. "subject": المادة الدراسية (مثلاً: العلوم، الرياضيات، الحاسب الآلي، اللغة العربية).
+4. "notes": ملخص أو ملاحظات موجزة للدرس.
+5. "elements": قائمة من المحاور والمفاهيم الأساسية المستخرجة من الملف، كل عنصر يحتوي على "title" و "summary".
+${extraTextContext ? `\nنص إضافي مستخرج من الملف للمساعدة:\n${extraTextContext.slice(0, 3500)}` : ""}
+
+أعد النتيجة بصيغة JSON فقط بدون أي نص إضافي أو علامات markdown، بالشكل التالي:
+{
+  "title": "",
+  "grade": "",
+  "subject": "",
+  "notes": "",
+  "elements": [
+    {
+      "title": "",
+      "summary": ""
+    }
+  ]
+}
+      `.trim();
+
+      const parts = [{ text: promptText }];
+      const isDirectInlineSupported =
+        resolvedMime.startsWith("image/") || resolvedMime === "application/pdf";
+
+      if (isDirectInlineSupported && base64Data) {
+        parts.push({
+          inlineData: {
+            mimeType: resolvedMime,
+            data: base64Data
+          }
+        });
+      } else if (Array.isArray(renderedPageImages) && renderedPageImages.length > 0) {
+        renderedPageImages.slice(0, 3).forEach((imgBase64) => {
+          parts.push({
+            inlineData: {
+              mimeType: "image/jpeg",
+              data: imgBase64
+            }
+          });
+        });
+      }
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const response = await fetchWithExponentialBackoff(apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: systemPrompt }]
+          },
+          contents: [
+            {
+              parts
+            }
+          ]
+        })
+      });
+
+      const data = await response.json();
+      const rawReply =
+        data?.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text || "")
+          .join("\n")
+          .trim() || "";
+
+      const jsonMatch = rawReply.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error("لم يتم العثور على بيانات منظمة في الاستجابة.");
+      }
+
+      const parsed = JSON.parse(jsonMatch[0]);
+      const normalizedElements = Array.isArray(parsed.elements)
+        ? parsed.elements
+            .filter((item) => item && item.title)
+            .map((item, idx) => ({
+              id: `ai-el-${Date.now()}-${idx}`,
+              title: String(item.title).trim(),
+              summary: String(item.summary || `توضيح لمفهوم (${item.title}).`).trim()
+            }))
+        : [];
+
+      return {
+        title: String(parsed.title || "").trim(),
+        grade: String(parsed.grade || "").trim(),
+        subject: String(parsed.subject || "").trim(),
+        notes: String(parsed.notes || "").trim(),
+        elements: normalizedElements
+      };
+    }
+
+    async function processUploadedFile(file) {
+      if (!file) return;
+      const statusText = document.getElementById("extractionStatusText");
+      if (statusText) statusText.textContent = "جاري قراءة الملف واستخراج عنوان الدرس والصف والدرس ومفاهيمه...";
+
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        const isImage = file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(file.name);
+        const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+        const isWord =
+          /\.docx?$/i.test(file.name) ||
+          file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+          file.type === "application/msword";
+
+        const attRecord = {
+          name: file.name,
+          size: file.size,
+          type: file.type || (isPdf ? "application/pdf" : isWord ? "application/msword" : "text/plain"),
+          dataUrl,
+          textExcerpt: "",
+          extracted: false
+        };
+
+        state.attachment = attRecord;
+        renderAttachmentUi(attRecord);
+
+        const cleanFileTitle = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+        const fileNameMeta = detectGradeAndSubjectFromString(cleanFileTitle);
+
+        let localText = "";
+        let pdfPageImages = [];
+        if (isWord) {
+          localText = await extractTextFromDocxFile(file);
+        } else if (isPdf) {
+          const pdfRes = await extractTextAndImagesFromPdfFile(file);
+          localText = pdfRes.text || "";
+          pdfPageImages = pdfRes.pageImages || [];
+        } else if (!isImage) {
+          localText = await readFileAsText(file).catch(() => "");
+        }
+
+        const localParsed = localText ? parseLessonDataFromText(localText) : null;
+
+        if (isImage || isPdf || isWord) {
+          if (statusText) {
+            statusText.textContent = "جاري تحليل محتوى الملف لاستخراج عنوان الدرس والصف والدرس ومفاهيمه...";
+          }
+          try {
+            const mimeForGemini = isImage
+              ? file.type || "image/jpeg"
+              : isPdf
+              ? "application/pdf"
+              : file.type || "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+            const aiResult = await extractLessonWithGeminiFromBase64(
+              dataUrl,
+              mimeForGemini,
+              file.name,
+              localText,
+              pdfPageImages
+            );
+
+            const mergedResult = {
+              title: aiResult.title || localParsed?.title || cleanFileTitle,
+              grade: aiResult.grade || localParsed?.grade || fileNameMeta.grade || "",
+              subject: aiResult.subject || localParsed?.subject || fileNameMeta.subject || "",
+              notes: aiResult.notes || localParsed?.notes || "",
+              elements:
+                aiResult.elements && aiResult.elements.length > 0
+                  ? aiResult.elements
+                  : localParsed?.elements && localParsed.elements.length > 0
+                  ? localParsed.elements
+                  : buildDefaultElements(
+                      aiResult.title || localParsed?.title || cleanFileTitle,
+                      aiResult.notes || localParsed?.notes || ""
+                    )
+            };
+
+            attRecord.extracted = true;
+            attRecord.textExcerpt = localText.slice(0, 600) || mergedResult.notes;
+            renderAttachmentUi(attRecord);
+            applyStructuredExtractionToLesson(mergedResult);
+
+            if (statusText) {
+              statusText.textContent = `تم الاستخراج من الملف: عنوان الدرس (${mergedResult.title}) • الصف (${mergedResult.grade || "غير مذكور"}) • الدرس ومفاهيمه (${mergedResult.elements.length} مفاهيم).`;
+            }
+            showToast("تم استخراج عنوان الدرس والصف والدرس ومفاهيمه من الملف بنجاح.");
+            return;
+          } catch (_) {
+            // نعتمد على التحليل المحلي النصي والاسم عند تعذر الاتصال بالخدمة الخارجية
+          }
+        }
+
+        const finalTitle = localParsed?.title || cleanFileTitle;
+        const finalGrade = localParsed?.grade || fileNameMeta.grade || "";
+        const finalSubject = localParsed?.subject || fileNameMeta.subject || "";
+        const finalNotes =
+          localParsed?.notes || `تم إرفاق الملف (${file.name}) واستخراج بيانات الدرس ومفاهيمه.`;
+        const finalElements =
+          localParsed?.elements && localParsed.elements.length > 0
+            ? localParsed.elements
+            : buildDefaultElements(finalTitle, finalNotes);
+
+        attRecord.extracted = true;
+        attRecord.textExcerpt = localText.slice(0, 800);
+        renderAttachmentUi(attRecord);
+        applyStructuredExtractionToLesson({
+          title: finalTitle,
+          grade: finalGrade,
+          subject: finalSubject,
+          notes: finalNotes,
+          elements: finalElements
+        });
+
+        if (statusText) {
+          statusText.textContent = `تم الاستخراج من الملف: عنوان الدرس (${finalTitle}) • الصف (${finalGrade || "غير مذكور"}) • الدرس ومفاهيمه (${finalElements.length} مفاهيم).`;
+        }
+        showToast("تم استخراج عنوان الدرس والصف والدرس ومفاهيمه من الملف.");
+      } catch (err) {
+        if (statusText) {
+          statusText.textContent = "تعذر قراءة الملف المرفق، تأكد من صلاحية الملف.";
+        }
+        showToast("حدث خطأ أثناء معالجة الملف المرفق.");
+      }
+    }
+
+    // =========================================================================
+    // 8. تصدير السبورة / الخريطة / الشرائح / خطة الدرس كصور PNG
+    // =========================================================================
+    async function exportSectionAsImage(sectionKey) {
+      const plan = state.currentPlan || buildPlanFromInputs(true);
+      if (!plan || !plan.title) {
+        showToast("أدخل بيانات الدرس أولاً قبل حفظ الصورة.");
+        return;
+      }
+
+      const sectionMeta = {
+        smartboard: {
+          label: "السبورة التفاعلية",
+          contentHtml: renderSmartboardHtml(plan)
+        },
+        mindmap: {
+          label: "الخريطة الذهنية",
+          contentHtml: renderMindmapHtml(plan)
+        },
+        slides: {
+          label: "شرائح العرض",
+          contentHtml: renderSlidesHtml(plan)
+        },
+        lessonplan: {
+          label: "خطة الدرس التفصيلية",
+          contentHtml: renderDetailedLessonPlanHtml(plan)
+        }
+      }[sectionKey];
+
+      if (!sectionMeta) {
+        showToast("القسم المطلوب غير متاح.");
+        return;
+      }
+
+      const sheet = document.getElementById("printExportSheet");
+      if (!sheet) {
+        showToast("تعذر تجهيز منطقة التصدير.");
+        return;
+      }
+
+      const safeFileBase = String(plan.title || sectionKey || "lesson")
+        .replace(/[^\u0600-\u06FFa-zA-Z0-9_-]+/g, "_")
+        .slice(0, 32);
+      const imgFileName = `${safeFileBase}_${sectionKey}.png`;
+
+      sheet.innerHTML = `
+        <div dir="rtl" class="bg-white text-slate-900 p-6 sm:p-8 max-w-4xl mx-auto">
+          <div class="border-b-2 border-slate-900 pb-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-indigo-700 mb-1">${escapeHtml(sectionMeta.label)}</p>
+              <h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(plan.title)}</h1>
+            </div>
+            <div class="text-xs font-bold text-slate-600 text-left space-y-1">
+              <div>الصف: ${escapeHtml(plan.grade || "غير محدد")}</div>
+              <div>المادة: ${escapeHtml(plan.subject || "غير محددة")}</div>
+              <div>التاريخ: ${escapeHtml(plan.date || "")}</div>
+            </div>
+          </div>
+          <div>${sectionMeta.contentHtml}</div>
+        </div>
+      `;
+      sheet.classList.remove("hidden");
+      showToast(`جاري حفظ ${sectionMeta.label} كصورة PNG...`);
+
+      const cleanupSheet = () => {
+        sheet.classList.add("hidden");
+        sheet.innerHTML = "";
+      };
+
+      const targetElement = sheet.firstElementChild || sheet;
+
+      try {
+        if (typeof window.html2canvas === "function") {
+          const canvas = await window.html2canvas(targetElement, {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            backgroundColor: "#ffffff"
+          });
+          const dataUrl = canvas.toDataURL("image/png", 1.0);
+          triggerDownload(dataUrl, imgFileName);
+          cleanupSheet();
+          showToast(`تم حفظ ${sectionMeta.label} كصورة: ${imgFileName}`);
+          return;
+        }
+
+        const fallbackCanvas = document.createElement("canvas");
+        fallbackCanvas.width = 1200;
+        fallbackCanvas.height = 800;
+        const ctx = fallbackCanvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, fallbackCanvas.width, fallbackCanvas.height);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 32px Cairo, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(plan.title, 1140, 80);
+        ctx.font = "22px Cairo, sans-serif";
+        ctx.fillStyle = "#334155";
+        ctx.fillText(`${sectionMeta.label} - ${plan.grade || ""} - ${plan.subject || ""}`, 1140, 125);
+
+        const lines = Array.isArray(plan.elements) ? plan.elements : [];
+        lines.forEach((el, idx) => {
+          const y = 190 + idx * 54;
+          if (y < 740) {
+            ctx.fillStyle = "#0f172a";
+            ctx.fillText(`${idx + 1}. ${el.title || ""}`, 1140, y);
+          }
+        });
+
+        triggerDownload(fallbackCanvas.toDataURL("image/png", 1.0), imgFileName);
+        cleanupSheet();
+        showToast(`تم حفظ الصورة: ${imgFileName}`);
+      } catch (error) {
+        cleanupSheet();
+        showToast("حدث خطأ أثناء حفظ القسم كصورة.");
+      }
+    }
+
+    // =========================================================================
+    // 9. تصدير وتضمين Google Sites
+    // =========================================================================
+    function openGoogleSitesExportModal() {
+      const plan = buildPlanFromInputs(true);
+      state.currentPlan = plan;
+      const modal = document.getElementById("googleSitesExportModal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      updateGoogleSitesEmbedSnippet();
+    }
+
+    function closeGoogleSitesExportModal() {
+      const modal = document.getElementById("googleSitesExportModal");
+      if (modal) {
+        modal.classList.add("hidden");
+      }
+    }
+
+    function updateGoogleSitesEmbedSnippet() {
+      const urlInput = document.getElementById("hostedSiteUrlInput");
+      const codeBox = document.getElementById("googleSitesEmbedCodeBox");
+      if (!codeBox) return;
+
+      const rawUrl = (urlInput?.value || "").trim();
+      const safeSrc = rawUrl || "https://اسم-حسابك.github.io/smart-lesson-planner/";
+      const planTitle = escapeHtml(state.currentPlan?.title || "مخطط الدروس والسبورة التفاعلية");
+
+      codeBox.value = `<iframe src="${escapeHtml(safeSrc)}" title="${planTitle}" style="width:100%;min-height:920px;border:0;border-radius:16px;" loading="lazy" allowfullscreen></iframe>`;
+    }
+
+    function copyGoogleSitesEmbedCode() {
+      const codeBox = document.getElementById("googleSitesEmbedCodeBox");
+      if (!codeBox || !codeBox.value) return;
+
+      try {
+        codeBox.focus();
+        codeBox.select();
+        const copied = document.execCommand("copy");
+        if (copied) {
+          showToast("تم نسخ كود التضمين الخاص بـ Google Sites.");
+          return;
+        }
+      } catch (_) {
+        // نستخدم التنبيه البديل
+      }
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard
+          .writeText(codeBox.value)
+          .then(() => showToast("تم نسخ كود التضمين الخاص بـ Google Sites."))
+          .catch(() => showToast("حدد النص وانسخه يدوياً (Ctrl+C / Cmd+C)."));
+      } else {
+        showToast("حدد النص وانسخه يدوياً (Ctrl+C / Cmd+C).");
+      }
+    }
+
+    function downloadStandaloneLessonHtml() {
+      try {
+        const plan = buildPlanFromInputs(true);
+        state.currentPlan = plan;
+        const safeBase = String(plan.title || "lesson-plan")
+          .replace(/[^\u0600-\u06FFa-zA-Z0-9_-]+/g, "_")
+          .slice(0, 35);
+
+        const elementsListHtml = (plan.elements || [])
+          .map(
+            (el, i) => `
+              <div style="border:1px solid #e2e8f0;border-radius:14px;padding:14px;background:#f8fafc;margin-bottom:10px;">
+                <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">${i + 1}. ${escapeHtml(el.title)}</div>
+                <div style="font-size:14px;color:#475569;line-height:1.7;">${escapeHtml(el.summary)}</div>
+              </div>
+            `
+          )
+          .join("");
+
+        const htmlContent = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(plan.title)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Cairo', sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 24px; }
+    .box { max-width: 920px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 24px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #475569; margin: 10px 0 18px; }
+    .board { background: #163828; color: #f8fafc; border: 6px solid #78350f; border-radius: 18px; padding: 20px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1 style="margin:0;font-size:24px;font-weight:800;">${escapeHtml(plan.title)}</h1>
+    <div class="meta">
+      <span><strong>الصف:</strong> ${escapeHtml(plan.grade || "غير محدد")}</span>
+      <span><strong>المادة:</strong> ${escapeHtml(plan.subject || "غير محددة")}</span>
+      <span><strong>المدة:</strong> ${escapeHtml(plan.duration || 45)} دقيقة</span>
+    </div>
+    ${plan.notes ? `<p style="line-height:1.8;color:#334155;">${escapeHtml(plan.notes)}</p>` : ""}
+    <h2 style="font-size:18px;margin-top:20px;">محاور ومفاهيم الدرس</h2>
+    ${elementsListHtml}
+    <div class="board">
+      <div style="font-size:13px;color:#fde68a;font-weight:800;margin-bottom:6px;">سؤال التقييم</div>
+      <div style="font-size:16px;font-weight:700;">${escapeHtml(plan.assessment?.question || "")}</div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+        const blobUrl = URL.createObjectURL(blob);
+        triggerDownload(blobUrl, `${safeBase}_google_sites.html`);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+        showToast("تم تنزيل ملف الدرس الجاهز لـ Google Sites.");
+      } catch (_) {
+        showToast("تعذر إنشاء ملف التصدير.");
+      }
+    }
+
+    // =========================================================================
+    // تهيئة الصفحة عند التحميل
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      ensurePdfJsReady();
+      setTodayDateIfEmpty();
+      renderQuickLessonPreviews();
+      renderElementsEditor([]);
+    });
+  </script>
+</body>
+</html>

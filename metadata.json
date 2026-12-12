@@ -1,0 +1,6 @@
+{
+  "name": "مخطط الدروس والسبورة التفاعلية",
+  "description": "منصة ذكية للمعلمين لاستخراج بيانات الدرس من الملفات المرفقة وإنشاء سبورة تفاعلية فعالة وخريطة ذهنية احترافية وشرائح وملخص فيديو مصور وألعاب تعليمية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
